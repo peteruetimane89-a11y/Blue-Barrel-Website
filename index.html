@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blue Barrel | Premium Tequila Experience</title>
+    <link rel="icon" type="image/png" href="assets/Screenshot%202026-05-06%20194858.png">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'brand-blue': '#0B1B2A',
+                        'brand-gold': '#1F6D6A',
+                        'brand-gold-light': '#7DB9B2',
+                        'brand-cream': '#F8F8F6',
+                        'brand-off-white': '#FFFFFF',
+                    },
+                    fontFamily: {
+                        'serif': ['"Playfair Display"', 'serif'],
+                        'sans': ['Montserrat', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .parallax-bg {
+            background-attachment: fixed;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-size: cover;
+        }
+        .hero-gradient {
+            background: linear-gradient(to bottom, rgba(11, 27, 42, 0.25), rgba(248, 248, 246, 0.92));
+        }
+        .tequila-card:hover .card-overlay {
+            opacity: 1;
+        }
+
+        /* Loading Animation Styles */
+        #loader {
+            position: fixed;
+            inset: 0;
+            z-index: 200;
+            background-color: #F8F8F6; /* brand-cream */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.8s ease-in-out, visibility 0.8s;
+        }
+
+        .loader-logo {
+            width: 120px;
+            height: 120px;
+            border: 2px solid #1F6D6A; /* brand-gold */
+            border-radius: 50%;
+            border-top-color: transparent;
+            animation: spin 1.5s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loader-text {
+            margin-top: 2rem;
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            color: #0B1B2A; /* brand-blue */
+            letter-spacing: 0.5em;
+            text-transform: uppercase;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        .loader-finished {
+            opacity: 0;
+            visibility: hidden;
+        }
+    </style>
+</head>
+<body class="bg-brand-cream text-brand-blue font-sans overflow-hidden">
+
+    <!-- Loading Screen -->
+    <div id="loader">
+        <div class="relative w-[120px] h-[120px] flex items-center justify-center">
+            <div class="loader-logo absolute inset-0"></div>
+            <img src="assets/Screenshot%202026-05-06%20194858.png" alt="Blue Barrel logo" class="w-16 h-16 object-contain bg-white/80 rounded-full p-3 ring-1 ring-brand-gold/30 shadow-sm">
+        </div>
+        <div class="loader-text tracking-[0.5em]">Blue <span class="text-brand-gold italic">Barrel</span></div>
+    </div>
+
+    <!-- Age Verification Modal -->
+    <div id="age-modal" class="fixed inset-0 z-[300] bg-brand-blue flex items-center justify-center px-4">
+        <div class="max-w-xl w-full text-center text-white border border-brand-gold/30 p-12 bg-brand-blue/50 backdrop-blur-md">
+            <div class="flex items-center justify-center gap-4 mb-8">
+                <div class="flex h-14 w-14 items-center justify-center rounded-full bg-white shadow-lg ring-2 ring-brand-gold/25">
+                    <img src="assets/Screenshot%202026-05-06%20194858.png" alt="Blue Barrel logo" class="w-9 h-9 object-contain">
+                </div>
+                <div class="text-left leading-none">
+                    <div class="text-[11px] uppercase tracking-[0.42em] text-white/65 mb-2">Blue Barrel</div>
+                    <div id="home-modal-brand" class="text-3xl font-serif font-bold uppercase tracking-[0.18em] text-white">Tequila</div>
+                </div>
+            </div>
+            <h2 id="home-age-title" class="text-2xl font-serif mb-6">Are you of legal drinking age?</h2>
+            <p id="home-age-text" class="text-gray-400 mb-8">You must be of legal drinking age in your country to enter this site.</p>
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <button id="home-age-yes" onclick="confirmAge()" class="bg-brand-gold text-brand-blue px-10 py-3 font-bold tracking-widest uppercase hover:bg-brand-gold-light transition-all">Yes, I am</button>
+                <button id="home-age-no" onclick="window.location.href='https://www.google.com'" class="border border-white text-white px-10 py-3 font-bold tracking-widest uppercase hover:bg-white hover:text-brand-blue transition-all">No, Exit</button>
+            </div>
+            <p id="home-age-note" class="mt-8 text-[10px] text-gray-500 uppercase tracking-widest">By entering, you agree to our Terms of Service and Privacy Policy.</p>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 bg-brand-blue/90 backdrop-blur-sm text-white py-4 px-6 md:px-12 flex justify-between items-center border-b border-brand-gold/30">
+        <div class="flex items-center gap-4">
+            <div class="flex h-12 w-12 items-center justify-center rounded-full bg-white shadow-lg ring-2 ring-brand-gold/25">
+                <img src="assets/Screenshot%202026-05-06%20194858.png" alt="Blue Barrel logo" class="w-8 h-8 object-contain">
+            </div>
+            <div class="leading-none">
+                <div class="text-[10px] uppercase tracking-[0.42em] text-white/65 mb-1">Blue Barrel</div>
+                <div id="home-nav-brand" class="text-xl font-serif font-bold uppercase tracking-[0.2em] text-white">Tequila</div>
+            </div>
+        </div>
+        <div class="hidden md:flex space-x-8 text-sm uppercase tracking-widest font-semibold">
+            <a id="home-nav-home" href="index.html#home" class="hover:text-brand-gold transition-colors">Home</a>
+            <a id="home-nav-about" href="#about" class="hover:text-brand-gold transition-colors">About</a>
+            <a id="home-nav-collection" href="collection.html" class="hover:text-brand-gold transition-colors">Collection</a>
+            <a id="home-nav-craft" href="#process" class="hover:text-brand-gold transition-colors">The Craft</a>
+            <a id="home-nav-contact" href="#contact" class="hover:text-brand-gold transition-colors">Contact</a>
+        </div>
+        <div class="flex items-center gap-3">
+            <div class="flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-2 py-1">
+                <button type="button" data-lang-switch="en" class="lang-switch rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.28em] text-white/80 transition hover:bg-white/10">EN</button>
+                <button type="button" data-lang-switch="pt" class="lang-switch rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.28em] text-white/80 transition hover:bg-white/10">PT</button>
+            </div>
+            <button class="md:hidden text-brand-gold">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path></svg>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="relative h-screen flex items-center justify-center text-center text-brand-blue overflow-hidden bg-brand-cream">
+        <div class="absolute inset-0 bg-[url('assets/Screenshot%202026-05-06%20194058.png')] bg-contain bg-center bg-no-repeat opacity-95"></div>
+        <div class="absolute inset-0 bg-gradient-to-r from-brand-blue/25 via-brand-cream/30 to-brand-cream/80"></div>
+        
+        <div class="relative z-10 max-w-3xl animate-fade-in-up bg-brand-cream/80 backdrop-blur-md border border-brand-blue/10 shadow-2xl rounded-2xl px-8 py-10 md:px-12">
+            <h1 class="text-6xl md:text-9xl font-serif mb-6 leading-tight tracking-tighter">Blue <span class="text-brand-gold italic">Barrel</span></h1>
+            <h2 id="home-hero-subtitle" class="text-xl md:text-2xl font-light italic mb-10 tracking-[0.4em] text-brand-gold uppercase">The Soul of Amatitlán</h2>
+            <div class="flex flex-col sm:flex-row gap-6 justify-center items-center mt-12">
+                <a id="home-hero-collection" href="collection.html" class="bg-brand-blue text-white px-12 py-4 font-bold tracking-[0.2em] uppercase transition-all duration-500 hover:bg-brand-gold hover:tracking-[0.3em] shadow-xl">The Collection</a>
+                <a id="home-hero-story" href="#story" class="border border-brand-blue text-brand-blue px-12 py-4 font-bold tracking-[0.2em] uppercase transition-all duration-500 hover:bg-brand-blue hover:text-white shadow-lg">Our Story</a>
+            </div>
+        </div>
+        <div class="absolute bottom-10 left-1/2 -translate-x-1/2 animate-bounce">
+            <a href="#story"><svg class="w-6 h-6 text-brand-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7-7-7"></path></svg></a>
+        </div>
+    </section>
+
+    <!-- Our Story -->
+    <section id="story" class="py-32 px-6 md:px-12 max-w-[90rem] mx-auto grid md:grid-row-2 lg:grid-cols-[1fr_1.2fr] gap-24 items-center">
+        <div class="space-y-8">
+            <h3 id="home-story-kicker" class="text-brand-gold uppercase tracking-[0.5em] font-semibold text-xs">Heritage & Tradition</h3>
+            <h2 id="home-story-title" class="text-5xl md:text-7xl font-serif leading-tight text-brand-blue">Our Brand <br>Profiles</h2>
+            <p id="home-story-p1" class="text-gray-600 leading-relaxed text-lg font-light">
+                Born in the heart of Amatitlán, Jalisco, Blue Barrel is more than just tequila; it's a testament to generations of mastery. Our name, meaning "Blue Art," reflects the deep blue of the Weber Agave and the artistic passion we pour into every small batch.
+            </p>
+            <p id="home-story-p2" class="text-gray-600 leading-relaxed font-light">
+                Every pour is a celebration of the Amatitlán spirit—where traditional stone ovens and copper stills capture the pure essence of the blue agave.
+            </p>
+            <div class="pt-6">
+                <div id="home-story-quote" class="border-l-2 border-brand-gold pl-8 py-3 italic text-2xl text-brand-blue font-serif leading-relaxed">
+                    "Crafting the liquid history of Mexico, one masterpiece at a time."
+                </div>
+            </div>
+        </div>
+        <div class="relative group">
+            <div class="absolute -top-8 -left-8 w-full h-full border border-brand-gold/20 z-0 transform transition-transform duration-700 group-hover:translate-x-3 group-hover:translate-y-3"></div>
+            <img src="assets/Screenshot%202026-04-01%20091518.png" alt="Our Brand Profiles" class="relative z-10 w-full h-auto max-h-[800px] object-contain transition-all duration-1000 shadow-2xl bg-white/5">
+        </div>
+        <div class="lg:col-span-2 mt-6">
+            <div class="rounded-[2rem] overflow-hidden border border-brand-blue/10 bg-white shadow-[0_30px_80px_rgba(0,0,0,0.12)]">
+                <div class="px-8 md:px-12 pt-10 pb-6 text-center bg-brand-off-white border-b border-brand-blue/10">
+                    <h3 id="home-distribution-kicker" class="text-brand-gold uppercase tracking-[0.5em] font-semibold text-xs mb-4">Distribution Network</h3>
+                    <h4 id="home-distribution-title" class="text-3xl md:text-5xl font-serif text-brand-blue mb-4">Brands We Distribute</h4>
+                    <p id="home-distribution-text" class="text-gray-600 font-light leading-relaxed max-w-3xl mx-auto">
+                        Beyond Blue Barrel, our profile also reflects a curated portfolio of tequila brands that we proudly bring to market through our distribution network.
+                    </p>
+                </div>
+                <div class="relative">
+                    <div class="absolute inset-0 bg-gradient-to-t from-brand-blue/20 via-transparent to-transparent z-0"></div>
+                    <img src="assets/WhatsApp%20Image%202026-07-03%20at%2022.06.42.jpeg" alt="Tequila brands we distribute" class="relative z-10 w-full h-auto object-contain bg-[#2f160b]">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Who We Are / Mission / Vision -->
+    <section id="about" class="py-24 bg-brand-cream border-t border-brand-gold/10">
+        <div class="max-w-7xl mx-auto px-6 md:px-12">
+            <div class="grid md:grid-cols-3 gap-16">
+                <!-- Who We Are -->
+                <div class="space-y-6">
+                    <div class="w-14 h-14 bg-brand-blue flex items-center justify-center text-brand-gold mb-8 shadow-xl">
+                        <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                    </div>
+                    <h3 id="home-who-title" class="text-3xl font-serif text-brand-blue">Who We Are</h3>
+                    <p id="home-who-text" class="text-gray-600 leading-relaxed font-light">
+                        We are a family of producers from Amatitlán, the cradle of tequila. Our collective of master distillers and artists is dedicated to preserving the "Blue Art" of Jalisco through traditional methods and a deep respect for our heritage.
+                    </p>
+                </div>
+
+                <!-- Our Mission -->
+                <div class="space-y-6 group">
+                    <div class="w-14 h-14 bg-brand-blue flex items-center justify-center text-brand-gold mb-8 transform transition-transform duration-500 group-hover:scale-110 shadow-xl">
+                        <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                    </div>
+                    <h3 id="home-mission-title" class="text-3xl font-serif text-brand-blue">Our Mission</h3>
+                    <p id="home-mission-text" class="text-gray-600 leading-relaxed font-light">
+                        To craft an unparalleled tequila experience that honors the earth, respects the tradition, and elevates every moment of celebration through purity, artistry, and uncompromising quality.
+                    </p>
+                </div>
+
+                <!-- Our Vision -->
+                <div class="space-y-6 group">
+                    <div class="w-14 h-14 bg-brand-blue flex items-center justify-center text-brand-gold mb-8 transform transition-transform duration-500 group-hover:rotate-12 shadow-xl">
+                        <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                    </div>
+                    <h3 id="home-vision-title" class="text-3xl font-serif text-brand-blue">Our Vision</h3>
+                    <p id="home-vision-text" class="text-gray-600 leading-relaxed font-light">
+                        To be recognized globally as the gold standard of craft tequila, where every bottle of Blue Barrel is seen as a masterpiece that bridges the gap between ancient Mexican culture and global luxury.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Collection (The Heritage Series) -->
+    <section id="collection" class="py-32 bg-brand-blue text-brand-off-white overflow-hidden">
+        <div class="max-w-[95rem] mx-auto px-6 md:px-12">
+            <div class="text-center mb-24">
+                <h3 class="text-brand-gold uppercase tracking-[0.6em] font-semibold text-xs mb-6">Master Expressions</h3>
+                <h2 id="home-heritage-title" class="text-6xl md:text-8xl font-serif mb-8 leading-tight tracking-tight">The Heritage Series</h2>
+                <div class="w-40 h-px bg-brand-gold mx-auto"></div>
+            </div>
+
+            <div class="flex flex-col lg:flex-row gap-12 items-center">
+                <!-- Left: Product Descriptions -->
+                <div class="lg:w-1/4 space-y-8 order-2 lg:order-1">
+                    <div class="group border-l-2 border-brand-gold/20 pl-6 py-1 hover:border-brand-gold transition-all duration-500">
+                        <h4 class="text-brand-gold text-[10px] uppercase tracking-[0.3em] mb-1">Purity</h4>
+                        <h3 class="text-2xl font-serif mb-2 text-brand-off-white">Blanco</h3>
+                        <p class="text-gray-400 text-xs font-light leading-relaxed">Unaged soul of Amatitlán. Fresh agave, citrus, and pepper.</p>
+                    </div>
+                    <div class="group border-l-2 border-brand-gold/20 pl-6 py-1 hover:border-brand-gold transition-all duration-500">
+                        <h4 class="text-brand-gold text-[10px] uppercase tracking-[0.3em] mb-1">Balance</h4>
+                        <h3 class="text-2xl font-serif mb-2 text-brand-off-white">Reposado</h3>
+                        <p class="text-gray-400 text-xs font-light leading-relaxed">Aged in White Oak. Harmony of vanilla and honey.</p>
+                    </div>
+                    <div class="group border-l-2 border-brand-gold/20 pl-6 py-1 hover:border-brand-gold transition-all duration-500">
+                        <h4 class="text-brand-gold text-[10px] uppercase tracking-[0.3em] mb-1">Complexity</h4>
+                        <h3 class="text-2xl font-serif mb-2 text-brand-off-white">Añejo</h3>
+                        <p class="text-gray-400 text-xs font-light leading-relaxed">Deeply sophisticated. Dark chocolate and roasted agave.</p>
+                    </div>
+                    <div class="group border-l-2 border-brand-gold/20 pl-6 py-1 hover:border-brand-gold transition-all duration-500">
+                        <h4 class="text-brand-gold text-[10px] uppercase tracking-[0.3em] mb-1">Legacy</h4>
+                        <h3 class="text-2xl font-serif mb-2 text-brand-off-white">Extra Añejo</h3>
+                        <p class="text-gray-400 text-xs font-light leading-relaxed">The ultimate expression. Velvet finish of smoke and oak.</p>
+                    </div>
+                </div>
+
+                <!-- Center: Large Lineup Image -->
+                <div class="lg:w-3/4 order-1 lg:order-2 relative group px-4">
+                    <div class="absolute inset-0 bg-white/5 blur-3xl rounded-full scale-95 opacity-50"></div>
+                    <img src="assets/Screenshot%202026-04-01%20084130.png" alt="The Heritage Series Lineup" class="relative z-10 w-full h-auto object-contain transform transition-all duration-1000 group-hover:scale-[1.03] drop-shadow-[0_20px_50px_rgba(0,0,0,0.8)]">
+                    <div class="absolute -bottom-16 -right-16 text-brand-gold font-serif text-[12rem] opacity-[0.05] select-none pointer-events-none rotate-12">Blue</div>
+                </div>
+            </div>
+            
+            <div class="mt-20 text-center">
+                <a href="collection.html" class="inline-block bg-brand-gold text-brand-blue px-16 py-5 font-bold tracking-[0.4em] uppercase hover:bg-brand-gold-light transition-all duration-500 shadow-xl">More</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Process Section (Our Coverage) -->
+    <section id="process" class="py-24 bg-brand-off-white">
+        <div class="max-w-[90rem] mx-auto px-6 md:px-12 flex flex-col lg:flex-row gap-24 items-center">
+            <div class="lg:w-1/2 relative group">
+                <div class="absolute -bottom-8 -right-8 w-full h-full border border-brand-gold/30 z-0 transform transition-transform duration-700 group-hover:translate-x-3 group-hover:translate-y-3"></div>
+                <img src="assets/Screenshot%202026-04-01%20091456.png" alt="Our Coverage - Distillation" class="relative z-10 w-full h-auto max-h-[800px] object-contain shadow-2xl transition-all duration-1000 bg-white/5">
+            </div>
+            <div class="lg:w-1/2 space-y-10">
+                <h3 class="text-brand-gold uppercase tracking-[0.5em] font-semibold text-xs">The Craft</h3>
+                <h2 class="text-5xl md:text-7xl font-serif leading-tight text-brand-blue">Our <br>Coverage</h2>
+                
+                <div class="space-y-8">
+                    <div class="flex gap-8 group">
+                        <div class="flex-shrink-0 w-14 h-14 rounded-full border border-brand-gold flex items-center justify-center font-serif text-brand-gold text-2xl group-hover:bg-brand-gold group-hover:text-white transition-all duration-500">1</div>
+                        <div>
+                            <h4 class="text-lg font-bold mb-3 uppercase tracking-[0.2em] text-brand-blue">Agave Selection</h4>
+                            <p class="text-gray-600 font-light leading-relaxed">We only use 100% Blue Weber Agave, harvested by hand at peak maturity (7-9 years) from the iron-rich soils of Amatitlán.</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-8 group">
+                        <div class="flex-shrink-0 w-14 h-14 rounded-full border border-brand-gold flex items-center justify-center font-serif text-brand-gold text-2xl group-hover:bg-brand-gold group-hover:text-white transition-all duration-500">2</div>
+                        <div>
+                            <h4 class="text-lg font-bold mb-3 uppercase tracking-[0.2em] text-brand-blue">Slow Cooking</h4>
+                            <p class="text-gray-600 font-light leading-relaxed">The agave hearts (piñas) are slow-cooked in traditional stone ovens for 48 hours to unlock their natural essence and sugars.</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-8 group">
+                        <div class="flex-shrink-0 w-14 h-14 rounded-full border border-brand-gold flex items-center justify-center font-serif text-brand-gold text-2xl group-hover:bg-brand-gold group-hover:text-white transition-all duration-500">3</div>
+                        <div>
+                            <h4 class="text-lg font-bold mb-3 uppercase tracking-[0.2em] text-brand-blue">Copper Distillation</h4>
+                            <p class="text-gray-600 font-light leading-relaxed">Small batch double distillation in copper stills ensures absolute purity and the signature smoothness of Blue Barrel.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Detailed Process Journey -->
+    <section id="our-processes" class="py-28 bg-[#6a3517] text-white border-y border-white/10">
+        <div class="max-w-[110rem] mx-auto px-6 md:px-12">
+            <div class="max-w-4xl mx-auto text-center mb-20">
+                <h3 class="text-[#f1dfc4] uppercase tracking-[0.6em] font-semibold text-xs mb-6">Production Journey</h3>
+                <h2 class="text-5xl md:text-7xl font-serif mb-8 text-[#fff6e9]">Our Processes</h2>
+                <div class="w-32 h-px bg-[#d2b48c] mx-auto"></div>
+                <p class="mt-8 text-[#f4e8d6]/80 font-light leading-relaxed text-lg">
+                    Every bottle begins in the field and moves through a carefully controlled artisanal process. Each stage below is arranged like a premium process map so the story feels more visual, memorable, and easy to understand.
+                </p>
+            </div>
+
+            <div class="space-y-6">
+                <div class="grid lg:grid-cols-[92px_150px_240px_1fr] items-center gap-6 rounded-[2.5rem] bg-[#4e240f] border border-white/10 px-5 py-6 md:px-8">
+                    <div class="w-20 h-20 rounded-full border-2 border-[#e6d4bb] flex items-center justify-center mx-auto lg:mx-0 bg-[#6a3517] shadow-[8px_8px_0_rgba(0,0,0,0.18)]">
+                        <svg class="w-10 h-10 text-[#f7ead8]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 21V9m0 0c-1.5-2.5-3.5-4-6-5m6 5c1.5-2.5 3.5-4 6-5M5 21h14"></path></svg>
+                    </div>
+                    <div class="text-5xl md:text-6xl font-serif text-[#e8d4b4] text-center">01</div>
+                    <h4 class="text-2xl md:text-3xl font-serif uppercase tracking-[0.18em] text-[#fff4e5] text-center lg:text-left">Plantation</h4>
+                    <p class="text-[#f4e8d6]/80 font-light leading-relaxed text-sm md:text-base">We select the best fields and Blue Weber agaves, applying the right care to support optimal development through the first four to five years of growth.</p>
+                </div>
+
+                <div class="grid lg:grid-cols-[1fr_240px_150px_92px] items-center gap-6 rounded-[2.5rem] bg-[#4e240f] border border-white/10 px-5 py-6 md:px-8">
+                    <p class="text-[#f4e8d6]/80 font-light leading-relaxed text-sm md:text-base lg:text-right">The leaves, or pencas, are carefully removed to reveal the heart of the plant, the pineapple of the agave, where the sugars and carbohydrates used to create tequila are stored.</p>
+                    <h4 class="text-2xl md:text-3xl font-serif uppercase tracking-[0.18em] text-[#fff4e5] text-center lg:text-right">Jima</h4>
+                    <div class="text-5xl md:text-6xl font-serif text-[#e8d4b4] text-center">02</div>
+                    <div class="w-20 h-20 rounded-full border-2 border-[#e6d4bb] flex items-center justify-center mx-auto lg:mx-0 bg-[#6a3517] shadow-[-8px_8px_0_rgba(0,0,0,0.18)]">
+                        <svg class="w-10 h-10 text-[#f7ead8]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 21c2-6 8-8 10-15 1 5-1 11-5 15M4 20c3-1 5-4 6-7"></path></svg>
+                    </div>
+                </div>
+
+                <div class="grid lg:grid-cols-[92px_150px_240px_1fr] items-center gap-6 rounded-[2.5rem] bg-[#4e240f] border border-white/10 px-5 py-6 md:px-8">
+                    <div class="w-20 h-20 rounded-full border-2 border-[#e6d4bb] flex items-center justify-center mx-auto lg:mx-0 bg-[#6a3517] shadow-[8px_8px_0_rgba(0,0,0,0.18)]">
+                        <svg class="w-10 h-10 text-[#f7ead8]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6 19h12M7 19V8h10v11M9 8V5h6v3"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6"></path></svg>
+                    </div>
+                    <div class="text-5xl md:text-6xl font-serif text-[#e8d4b4] text-center">03</div>
+                    <h4 class="text-2xl md:text-3xl font-serif uppercase tracking-[0.18em] text-[#fff4e5] text-center lg:text-left">Cooking</h4>
+                    <p class="text-[#f4e8d6]/80 font-light leading-relaxed text-sm md:text-base">The pineapples are cooked at high temperature to unlock their sugars, traditionally in masonry ovens for long, even cooking that preserves the character of the agave.</p>
+                </div>
+
+                <div class="grid lg:grid-cols-[1fr_240px_150px_92px] items-center gap-6 rounded-[2.5rem] bg-[#4e240f] border border-white/10 px-5 py-6 md:px-8">
+                    <p class="text-[#f4e8d6]/80 font-light leading-relaxed text-sm md:text-base lg:text-right">Once cooked, the agave enters the milling process, where the fibers are crushed into a soft pulp that can be pressed and prepared for juice extraction.</p>
+                    <h4 class="text-2xl md:text-3xl font-serif uppercase tracking-[0.18em] text-[#fff4e5] text-center lg:text-right">Milling</h4>
+                    <div class="text-5xl md:text-6xl font-serif text-[#e8d4b4] text-center">04</div>
+                    <div class="w-20 h-20 rounded-full border-2 border-[#e6d4bb] flex items-center justify-center mx-auto lg:mx-0 bg-[#6a3517] shadow-[-8px_8px_0_rgba(0,0,0,0.18)]">
+                        <svg class="w-10 h-10 text-[#f7ead8]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 7h10M6 12h12M8 17h8"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 4v3m6-3v3m-6 10v3m6-3v3"></path></svg>
+                    </div>
+                </div>
+
+                <div class="grid lg:grid-cols-[92px_150px_240px_1fr] items-center gap-6 rounded-[2.5rem] bg-[#4e240f] border border-white/10 px-5 py-6 md:px-8">
+                    <div class="w-20 h-20 rounded-full border-2 border-[#e6d4bb] flex items-center justify-center mx-auto lg:mx-0 bg-[#6a3517] shadow-[8px_8px_0_rgba(0,0,0,0.18)]">
+                        <svg class="w-10 h-10 text-[#f7ead8]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 4v5m0 0l-3-3m3 3l3-3M5 14h14m-10 0v4m6-4v4"></path></svg>
+                    </div>
+                    <div class="text-5xl md:text-6xl font-serif text-[#e8d4b4] text-center">05</div>
+                    <h4 class="text-2xl md:text-3xl font-serif uppercase tracking-[0.18em] text-[#fff4e5] text-center lg:text-left">Extraction</h4>
+                    <p class="text-[#f4e8d6]/80 font-light leading-relaxed text-sm md:text-base">The sugars contained in the agave fibers are gently extracted through diffusion, spraying water over the pulp to obtain the juice that will become tequila.</p>
+                </div>
+
+                <div class="grid lg:grid-cols-[1fr_240px_150px_92px] items-center gap-6 rounded-[2.5rem] bg-[#4e240f] border border-white/10 px-5 py-6 md:px-8">
+                    <p class="text-[#f4e8d6]/80 font-light leading-relaxed text-sm md:text-base lg:text-right">Fermentation develops naturally, without accelerating the process, allowing the richness of the agave juice to evolve over several days into a more expressive base spirit.</p>
+                    <h4 class="text-2xl md:text-3xl font-serif uppercase tracking-[0.18em] text-[#fff4e5] text-center lg:text-right">Fermentation</h4>
+                    <div class="text-5xl md:text-6xl font-serif text-[#e8d4b4] text-center">06</div>
+                    <div class="w-20 h-20 rounded-full border-2 border-[#e6d4bb] flex items-center justify-center mx-auto lg:mx-0 bg-[#6a3517] shadow-[-8px_8px_0_rgba(0,0,0,0.18)]">
+                        <svg class="w-10 h-10 text-[#f7ead8]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 5h8v5a4 4 0 01-8 0V5z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6 19h12M9 14v5m6-5v5"></path></svg>
+                    </div>
+                </div>
+
+                <div class="grid lg:grid-cols-[92px_150px_240px_1fr] items-center gap-6 rounded-[2.5rem] bg-[#4e240f] border border-white/10 px-5 py-6 md:px-8">
+                    <div class="w-20 h-20 rounded-full border-2 border-[#e6d4bb] flex items-center justify-center mx-auto lg:mx-0 bg-[#6a3517] shadow-[8px_8px_0_rgba(0,0,0,0.18)]">
+                        <svg class="w-10 h-10 text-[#f7ead8]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 19V9a2 2 0 012-2h6a2 2 0 012 2v10M5 19h14"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M10 12h4M10 15h4"></path></svg>
+                    </div>
+                    <div class="text-5xl md:text-6xl font-serif text-[#e8d4b4] text-center">07</div>
+                    <h4 class="text-2xl md:text-3xl font-serif uppercase tracking-[0.18em] text-[#fff4e5] text-center lg:text-left">Distillation</h4>
+                    <p class="text-[#f4e8d6]/80 font-light leading-relaxed text-sm md:text-base">The liquid is distilled with carefully selected stills to refine purity, structure, and character, giving the spirit the smooth profile that defines Blue Barrel tequila.</p>
+                </div>
+
+                <div class="grid lg:grid-cols-[1fr_240px_150px_92px] items-center gap-6 rounded-[2.5rem] bg-[#4e240f] border border-white/10 px-5 py-6 md:px-8">
+                    <p class="text-[#f4e8d6]/80 font-light leading-relaxed text-sm md:text-base lg:text-right">Finally, the tequila is rested or aged according to its expression, then prepared for bottling and final presentation with the depth, balance, and elegance expected from the brand.</p>
+                    <h4 class="text-2xl md:text-3xl font-serif uppercase tracking-[0.18em] text-[#fff4e5] text-center lg:text-right">Aging</h4>
+                    <div class="text-5xl md:text-6xl font-serif text-[#e8d4b4] text-center">08</div>
+                    <div class="w-20 h-20 rounded-full border-2 border-[#e6d4bb] flex items-center justify-center mx-auto lg:mx-0 bg-[#6a3517] shadow-[-8px_8px_0_rgba(0,0,0,0.18)]">
+                        <svg class="w-10 h-10 text-[#f7ead8]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 8h10v8H7z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 8V6h6v2M9 16v2h6v-2"></path></svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Master Expressions Showcase -->
+    <section id="mixology" class="py-24 bg-brand-cream border-y border-brand-gold/10">
+        <div class="max-w-[110rem] mx-auto px-6 md:px-12">
+            <div class="text-center mb-24">
+                <h3 id="home-expressions-kicker" class="text-brand-gold uppercase tracking-[0.6em] font-semibold text-xs mb-6">Our Expressions</h3>
+                <h2 id="home-expressions-title" class="text-5xl md:text-7xl font-serif mb-8 leading-tight tracking-tight text-brand-blue">Master Collection</h2>
+                <div class="w-40 h-px bg-brand-gold mx-auto"></div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8">
+                <!-- Blanco -->
+                <div class="group space-y-8 text-center bg-white/30 p-8 rounded-xl shadow-lg hover:shadow-2xl transition-all duration-700">
+                    <div class="relative h-[28rem] flex items-center justify-center overflow-hidden rounded-lg">
+                        <img src="assets/Screenshot%202026-04-01%20091600.png" class="w-full h-full object-contain transition-transform duration-1000 group-hover:scale-110">
+                    </div>
+                    <div class="space-y-4">
+                        <h4 class="text-brand-gold text-xs uppercase tracking-[0.3em] font-bold">Purity</h4>
+                        <h3 class="text-3xl font-serif text-brand-blue">Blanco</h3>
+                        <div class="w-12 h-0.5 bg-brand-gold mx-auto"></div>
+                        <div class="text-left text-gray-600 text-sm font-light leading-relaxed px-2 space-y-4">
+                            <div>
+                                <span class="text-brand-blue font-semibold">Aroma &amp; Flavor:</span>
+                                Provides a velvety soft sensation with sweet cooked agave, hints of citrus and minerals, finished with black pepper and herbal notes.
+                            </div>
+                            <div class="grid grid-cols-2 gap-x-6 gap-y-3 text-xs">
+                                <div>
+                                    <div class="text-[10px] uppercase tracking-[0.3em] text-brand-gold">Maturation</div>
+                                    <div class="text-gray-500">24 days</div>
+                                </div>
+                                <div>
+                                    <div class="text-[10px] uppercase tracking-[0.3em] text-brand-gold">Barrel</div>
+                                    <div class="text-gray-500">French oak</div>
+                                </div>
+                                <div>
+                                    <div class="text-[10px] uppercase tracking-[0.3em] text-brand-gold">Water Type</div>
+                                    <div class="text-gray-500">Deep well water</div>
+                                </div>
+                                <div>
+                                    <div class="text-[10px] uppercase tracking-[0.3em] text-brand-gold">Presentation</div>
+                                    <div class="text-gray-500">1L</div>
+                                </div>
+                                <div>
+                                    <div class="text-[10px] uppercase tracking-[0.3em] text-brand-gold">Alc. Vol.</div>
+                                    <div class="text-gray-500">40%</div>
+                                </div>
+                                <div>
+                                    <div class="text-[10px] uppercase tracking-[0.3em] text-brand-gold">NOM</div>
+                                    <div class="text-gray-500">1459</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Reposado -->
+                <div class="group space-y-8 text-center bg-white/30 p-8 rounded-xl shadow-lg hover:shadow-2xl transition-all duration-700">
+                    <div class="relative h-[28rem] flex items-center justify-center overflow-hidden rounded-lg">
+                        <img src="assets/Screenshot%202026-04-01%20091541.png" class="w-full h-full object-contain transition-transform duration-1000 group-hover:scale-110">
+                    </div>
+                    <div class="space-y-4">
+                        <h4 class="text-brand-gold text-xs uppercase tracking-[0.3em] font-bold">Balance</h4>
+                        <h3 class="text-3xl font-serif text-brand-blue">Reposado</h3>
+                        <div class="w-12 h-0.5 bg-brand-gold mx-auto"></div>
+                        <div class="text-left text-gray-600 text-sm font-light leading-relaxed px-2 space-y-4">
+                            <div>
+                                <span class="text-brand-blue font-semibold">Aroma &amp; Flavor:</span>
+                                Special taste of cooked agave, vanilla, oak, and slightly fruity notes, with a velvety soft sensation. Finishes with toffee and sweet notes, caramel, and a buttery flavor.
+                            </div>
+                            <div class="grid grid-cols-2 gap-x-6 gap-y-3 text-xs">
+                                <div>
+                                    <div class="text-[10px] uppercase tracking-[0.3em] text-brand-gold">Maturation</div>
+                                    <div class="text-gray-500">10 months</div>
+                                </div>
+                                <div>
+                                    <div class="text-[10px] uppercase tracking-[0.3em] text-brand-gold">Barrel</div>
+                                    <div class="text-gray-500">French oak</div>
+                                </div>
+                                <div>
+                                    <div class="text-[10px] uppercase tracking-[0.3em] text-brand-gold">Water Type</div>
+                                    <div class="text-gray-500">Deep well water</div>
+                                </div>
+                                <div>
+                                    <div class="text-[10px] uppercase tracking-[0.3em] text-brand-gold">Presentation</div>
+                                    <div class="text-gray-500">1L</div>
+                                </div>
+                                <div>
+                                    <div class="text-[10px] uppercase tracking-[0.3em] text-brand-gold">Alc. Vol.</div>
+                                    <div class="text-gray-500">40%</div>
+                                </div>
+                                <div>
+                                    <div class="text-[10px] uppercase tracking-[0.3em] text-brand-gold">NOM</div>
+                                    <div class="text-gray-500">1459</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Rosa Reposado -->
+                <div class="group space-y-8 text-center bg-white/30 p-8 rounded-xl shadow-lg hover:shadow-2xl transition-all duration-700">
+                    <div class="relative h-[28rem] flex items-center justify-center overflow-hidden rounded-lg">
+                        <img src="assets/Screenshot%202026-04-01%20091614.png" class="w-full h-full object-contain transition-transform duration-1000 group-hover:scale-110">
+                    </div>
+                    <div class="space-y-4">
+                        <h4 class="text-brand-gold text-xs uppercase tracking-[0.3em] font-bold">Elegance</h4>
+                        <h3 class="text-3xl font-serif text-brand-blue">Rosa</h3>
+                        <div class="w-12 h-0.5 bg-brand-gold mx-auto"></div>
+                        <div class="text-left text-gray-600 text-sm font-light leading-relaxed px-2 space-y-4">
+                            <div>
+                                <span class="text-brand-blue font-semibold">Aroma &amp; Flavor:</span>
+                                Slightly fruity with caramel notes, vanilla, oak, buttery flavor, cooked agave, and chocolate. Finishes with an amazing velvety sensation on the palate.
+                            </div>
+                            <div class="grid grid-cols-2 gap-x-6 gap-y-3 text-xs">
+                                <div>
+                                    <div class="text-[10px] uppercase tracking-[0.3em] text-brand-gold">Maturation</div>
+                                    <div class="text-gray-500">10 months</div>
+                                </div>
+                                <div>
+                                    <div class="text-[10px] uppercase tracking-[0.3em] text-brand-gold">Barrel</div>
+                                    <div class="text-gray-500">Red wine barrels</div>
+                                </div>
+                                <div class="col-span-2">
+                                    <div class="text-[10px] uppercase tracking-[0.3em] text-brand-gold">Barrel Notes</div>
+                                    <div class="text-gray-500">Used only to obtain its characteristic notes and pinkish hue</div>
+                                </div>
+                                <div>
+                                    <div class="text-[10px] uppercase tracking-[0.3em] text-brand-gold">Water Type</div>
+                                    <div class="text-gray-500">Deep well water</div>
+                                </div>
+                                <div>
+                                    <div class="text-[10px] uppercase tracking-[0.3em] text-brand-gold">Presentation</div>
+                                    <div class="text-gray-500">1L</div>
+                                </div>
+                                <div>
+                                    <div class="text-[10px] uppercase tracking-[0.3em] text-brand-gold">Alc. Vol.</div>
+                                    <div class="text-gray-500">40%</div>
+                                </div>
+                                <div>
+                                    <div class="text-[10px] uppercase tracking-[0.3em] text-brand-gold">NOM</div>
+                                    <div class="text-gray-500">1459</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Añejo -->
+                <div class="group space-y-8 text-center bg-white/30 p-8 rounded-xl shadow-lg hover:shadow-2xl transition-all duration-700">
+                    <div class="relative h-[28rem] flex items-center justify-center overflow-hidden rounded-lg">
+                        <img src="assets/Screenshot%202026-04-01%20091628.png" class="w-full h-full object-contain transition-transform duration-1000 group-hover:scale-110">
+                    </div>
+                    <div class="space-y-4">
+                        <h4 class="text-brand-gold text-xs uppercase tracking-[0.3em] font-bold">Complexity</h4>
+                        <h3 class="text-3xl font-serif text-brand-blue">Añejo</h3>
+                        <div class="w-12 h-0.5 bg-brand-gold mx-auto"></div>
+                        <div class="text-left text-gray-600 text-sm font-light leading-relaxed px-2 space-y-4">
+                            <div>
+                                <span class="text-brand-blue font-semibold">Aroma &amp; Flavor:</span>
+                                Provides a light flavor to the palate with a velvety soft sensation where flavors and smells of caramel, chocolate, honey, vanilla, and oak meet a touch of citrus notes.
+                            </div>
+                            <div class="grid grid-cols-2 gap-x-6 gap-y-3 text-xs">
+                                <div>
+                                    <div class="text-[10px] uppercase tracking-[0.3em] text-brand-gold">Maturation</div>
+                                    <div class="text-gray-500">24 months</div>
+                                </div>
+                                <div>
+                                    <div class="text-[10px] uppercase tracking-[0.3em] text-brand-gold">Barrel</div>
+                                    <div class="text-gray-500">French oak</div>
+                                </div>
+                                <div>
+                                    <div class="text-[10px] uppercase tracking-[0.3em] text-brand-gold">Water Type</div>
+                                    <div class="text-gray-500">Deep well water</div>
+                                </div>
+                                <div>
+                                    <div class="text-[10px] uppercase tracking-[0.3em] text-brand-gold">Presentation</div>
+                                    <div class="text-gray-500">1L</div>
+                                </div>
+                                <div>
+                                    <div class="text-[10px] uppercase tracking-[0.3em] text-brand-gold">Alc. Vol.</div>
+                                    <div class="text-gray-500">40%</div>
+                                </div>
+                                <div>
+                                    <div class="text-[10px] uppercase tracking-[0.3em] text-brand-gold">NOM</div>
+                                    <div class="text-gray-500">1459</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Extra Añejo -->
+                <div class="group space-y-8 text-center bg-white/30 p-8 rounded-xl shadow-lg hover:shadow-2xl transition-all duration-700">
+                    <div class="relative h-[28rem] flex items-center justify-center overflow-hidden rounded-lg">
+                        <img src="assets/Screenshot%202026-04-01%20091645.png" class="w-full h-full object-contain transition-transform duration-1000 group-hover:scale-110">
+                    </div>
+                    <div class="space-y-4">
+                        <h4 class="text-brand-gold text-xs uppercase tracking-[0.3em] font-bold">Legacy</h4>
+                        <h3 class="text-3xl font-serif text-brand-blue">Extra Añejo</h3>
+                        <div class="w-12 h-0.5 bg-brand-gold mx-auto"></div>
+                        <div class="text-left text-gray-600 text-sm font-light leading-relaxed px-2 space-y-4">
+                            <div>
+                                <span class="text-brand-blue font-semibold">Aroma &amp; Flavor:</span>
+                                Provides an amazing velvety soft sensation to the palate. Wonderful flavors and aromas of sweet caramel, vanilla, intense wood, nuts, toffee, and chocolate, ending with a special cooked agave note.
+                            </div>
+                            <div class="grid grid-cols-2 gap-x-6 gap-y-3 text-xs">
+                                <div>
+                                    <div class="text-[10px] uppercase tracking-[0.3em] text-brand-gold">Maturation</div>
+                                    <div class="text-gray-500">36 months</div>
+                                </div>
+                                <div>
+                                    <div class="text-[10px] uppercase tracking-[0.3em] text-brand-gold">Barrel</div>
+                                    <div class="text-gray-500">French oak</div>
+                                </div>
+                                <div>
+                                    <div class="text-[10px] uppercase tracking-[0.3em] text-brand-gold">Water Type</div>
+                                    <div class="text-gray-500">Deep well water</div>
+                                </div>
+                                <div>
+                                    <div class="text-[10px] uppercase tracking-[0.3em] text-brand-gold">Presentation</div>
+                                    <div class="text-gray-500">1L</div>
+                                </div>
+                                <div>
+                                    <div class="text-[10px] uppercase tracking-[0.3em] text-brand-gold">Alc. Vol.</div>
+                                    <div class="text-gray-500">40%</div>
+                                </div>
+                                <div>
+                                    <div class="text-[10px] uppercase tracking-[0.3em] text-brand-gold">NOM</div>
+                                    <div class="text-gray-500">1459</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="mt-16 text-center">
+                <a href="collection.html" class="inline-block bg-brand-blue text-white px-12 py-4 font-bold tracking-[0.3em] uppercase hover:bg-brand-gold transition-all duration-500 shadow-xl">More</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Global Operations Section -->
+    <section id="global" class="py-24 bg-brand-off-white border-t border-brand-gold/10">
+        <div class="max-w-7xl mx-auto px-6 md:px-12 text-center">
+            <h3 class="text-brand-gold uppercase tracking-[0.5em] font-semibold text-xs mb-12">Global Presence</h3>
+            <div class="relative group inline-block w-full">
+                <div class="absolute -inset-1 bg-brand-gold/10 blur-xl group-hover:bg-brand-gold/20 transition-all duration-1000"></div>
+                <img src="assets/WhatsApp%20Image%202026-04-12%20at%2022.15.33%20(1).jpeg" alt="Blue Barrel Global Presence" class="relative z-10 w-full h-auto max-h-[800px] object-contain shadow-2xl transition-all duration-1000 bg-white p-4 md:p-8">
+            </div>
+            <p class="mt-12 text-gray-500 font-light italic tracking-widest text-sm uppercase">Bringing the Blue Art of Amatitlán to the World</p>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer id="contact" class="bg-brand-blue text-white pt-20 pb-10 border-t border-brand-gold/20">
+        <div class="max-w-7xl mx-auto px-6 md:px-12 grid grid-cols-1 md:grid-cols-4 gap-12 mb-16">
+            <div class="md:col-span-2">
+                <div class="flex items-center gap-4 mb-6">
+                    <div class="flex h-14 w-14 items-center justify-center rounded-full bg-white shadow-lg ring-2 ring-brand-gold/25">
+                        <img src="assets/Screenshot%202026-05-06%20194858.png" alt="Blue Barrel logo" class="w-9 h-9 object-contain">
+                    </div>
+                    <div class="leading-none">
+                        <div class="text-[11px] uppercase tracking-[0.42em] text-white/60 mb-2">Blue Barrel</div>
+                        <div id="home-footer-brand" class="text-3xl font-serif font-bold uppercase tracking-[0.18em] text-white">Tequila</div>
+                    </div>
+                </div>
+                <p id="home-footer-tagline" class="text-gray-400 max-w-sm mb-6 italic">Crafting the finest tequila from the heart of Amatitlán, Jalisco. A tradition of excellence, an art of living.</p>
+                <div class="flex space-x-6">
+                    <a href="https://www.facebook.com/" target="_blank" class="text-brand-gold hover:text-white transition-colors">Facebook</a>
+                    <a href="https://www.instagram.com/" target="_blank" class="text-brand-gold hover:text-white transition-colors">Instagram</a>
+                    <a href="#" class="text-brand-gold hover:text-white transition-colors">Twitter</a>
+                </div>
+            </div>
+            <div>
+                <h4 id="home-footer-explore" class="text-brand-gold uppercase tracking-widest font-bold mb-6">Explore</h4>
+                <ul class="space-y-4 text-sm text-gray-300">
+                    <li><a id="home-footer-home" href="index.html#home" class="hover:text-white transition-colors">Home</a></li>
+                    <li><a id="home-footer-about" href="#about" class="hover:text-white transition-colors">About Us</a></li>
+                    <li><a id="home-footer-collection" href="collection.html" class="hover:text-white transition-colors">The Collection</a></li>
+                    <li><a id="home-footer-craft" href="#process" class="hover:text-white transition-colors">The Craft</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 id="home-footer-contact" class="text-brand-gold uppercase tracking-widest font-bold mb-6">Contact</h4>
+                <ul class="space-y-4 text-sm text-gray-300">
+                    <li>Postal: 99 Swart Drive, 29 Lindos Villa Med, Gauteng 1685</li>
+                    <li>Residential: 99 Swart Drive, 29 Lindos Villa Med, Midrand, Gauteng 1685</li>
+                    <li>comercial@bbarrel.co.za</li>
+                    <li>Call:+27 (63) 4500877</li>
+                    <li class="pt-4">
+                        <span id="home-footer-drink" class="inline-flex max-w-[16rem] items-center justify-center rounded-full border border-brand-gold px-4 py-3 text-[10px] font-semibold uppercase tracking-[0.12em] leading-tight text-center whitespace-normal">
+                            Drink Responsibly
+                        </span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+        <div id="home-footer-copy" class="text-center pt-10 border-t border-white/10 text-xs text-gray-500 uppercase tracking-widest">
+            &copy; 2026 Blue Barrel Tequila. All Rights Reserved.
+        </div>
+    </footer>
+
+    <button
+        id="home-back-to-top"
+        type="button"
+        aria-label="Back to top"
+        class="fixed bottom-6 right-6 z-[120] flex h-14 w-14 items-center justify-center rounded-full border border-white/20 bg-brand-blue text-white shadow-[0_18px_40px_rgba(0,0,0,0.22)] transition-all duration-300 hover:-translate-y-1 hover:bg-brand-gold focus:outline-none focus:ring-2 focus:ring-brand-gold/60 opacity-0 pointer-events-none translate-y-4"
+    >
+        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"></path>
+        </svg>
+    </button>
+
+    <script>
+        const homeTranslations = {
+            en: {
+                title: 'Blue Barrel | Home',
+                'home-modal-brand': 'Tequila',
+                'home-age-title': 'Are you of legal drinking age?',
+                'home-age-text': 'You must be of legal drinking age in your country to enter this site.',
+                'home-age-yes': 'Yes, I am',
+                'home-age-no': 'No, Exit',
+                'home-age-note': 'By entering, you agree to our Terms of Service and Privacy Policy.',
+                'home-nav-brand': 'Tequila',
+                'home-nav-home': 'Home',
+                'home-nav-about': 'About',
+                'home-nav-collection': 'Collection',
+                'home-nav-craft': 'The Craft',
+                'home-nav-contact': 'Contact',
+                'home-hero-subtitle': 'The Soul of Amatitlan',
+                'home-hero-collection': 'The Collection',
+                'home-hero-story': 'Our Story',
+                'home-story-kicker': 'Heritage & Tradition',
+                'home-story-title': 'Our Brand <br>Profiles',
+                'home-story-p1': 'Born in the heart of Amatitlán, Jalisco, Blue Barrel is more than just tequila; it\'s a testament to generations of mastery. Our name, meaning "Blue Art," reflects the deep blue of the Weber Agave and the artistic passion we pour into every small batch.',
+                'home-story-p2': 'Every pour is a celebration of the Amatitlán spirit, where traditional stone ovens and copper stills capture the pure essence of the blue agave.',
+                'home-story-quote': '"Crafting the liquid history of Mexico, one masterpiece at a time."',
+                'home-distribution-kicker': 'Distribution Network',
+                'home-distribution-title': 'Brands We Distribute',
+                'home-distribution-text': 'Beyond Blue Barrel, our profile also reflects a curated portfolio of tequila brands that we proudly bring to market through our distribution network.',
+                'home-who-title': 'Who We Are',
+                'home-who-text': 'We are a family of producers from Amatitlán, the cradle of tequila. Our collective of master distillers and artists is dedicated to preserving the "Blue Art" of Jalisco through traditional methods and a deep respect for our heritage.',
+                'home-mission-title': 'Our Mission',
+                'home-mission-text': 'To craft an unparalleled tequila experience that honors the earth, respects the tradition, and elevates every moment of celebration through purity, artistry, and uncompromising quality.',
+                'home-vision-title': 'Our Vision',
+                'home-vision-text': 'To be recognized globally as the gold standard of craft tequila, where every bottle of Blue Barrel is seen as a masterpiece that bridges the gap between ancient Mexican culture and global luxury.',
+                'home-heritage-title': 'The Heritage Series',
+                'home-expressions-kicker': 'Our Expressions',
+                'home-expressions-title': 'Master Collection',
+                'home-footer-brand': 'Tequila',
+                'home-footer-tagline': 'Crafting the finest tequila from the heart of Amatitlán, Jalisco. A tradition of excellence, an art of living.',
+                'home-footer-explore': 'Explore',
+                'home-footer-home': 'Home',
+                'home-footer-about': 'About Us',
+                'home-footer-collection': 'The Collection',
+                'home-footer-craft': 'The Craft',
+                'home-footer-contact': 'Contact',
+                'home-footer-drink': 'Drink Responsibly',
+                'home-footer-copy': '&copy; 2026 Blue Barrel Tequila. All Rights Reserved.'
+            },
+            pt: {
+                title: 'Blue Barrel | Início',
+                'home-modal-brand': 'Tequila',
+                'home-age-title': 'Você tem idade legal para consumir bebidas alcoólicas?',
+                'home-age-text': 'Você precisa ter a idade legal para consumir bebidas alcoólicas em seu país para entrar neste site.',
+                'home-age-yes': 'Sim, tenho',
+                'home-age-no': 'Não, sair',
+                'home-age-note': 'Ao entrar, você concorda com nossos Termos de Serviço e Política de Privacidade.',
+                'home-nav-brand': 'Tequila',
+                'home-nav-home': 'Início',
+                'home-nav-about': 'Sobre',
+                'home-nav-collection': 'Coleção',
+                'home-nav-craft': 'O Processo',
+                'home-nav-contact': 'Contato',
+                'home-hero-subtitle': 'A Alma de Amatitlán',
+                'home-hero-collection': 'A Coleção',
+                'home-hero-story': 'Nossa História',
+                'home-story-kicker': 'Herança & Tradição',
+                'home-story-title': 'Nossos Perfis <br>de Marca',
+                'home-story-p1': 'Nascida no coração de Amatitlán, Jalisco, Blue Barrel é mais do que tequila; é um testemunho de gerações de maestria. Nosso nome, que significa "Arte Azul", reflete o azul profundo da agave Weber e a paixão artística colocada em cada pequeno lote.',
+                'home-story-p2': 'Cada dose celebra o espírito de Amatitlán, onde fornos de pedra tradicionais e alambiques de cobre capturam a essência pura da agave azul.',
+                'home-story-quote': '"Criando a história líquida do México, uma obra-prima de cada vez."',
+                'home-distribution-kicker': 'Rede de Distribuição',
+                'home-distribution-title': 'Marcas que Distribuímos',
+                'home-distribution-text': 'Além da Blue Barrel, nosso perfil também reflete um portfólio selecionado de marcas de tequila que levamos ao mercado por meio da nossa rede de distribuição.',
+                'home-who-title': 'Quem Somos',
+                'home-who-text': 'Somos uma família de produtores de Amatitlán, o berço da tequila. Nosso coletivo de mestres destiladores e artistas se dedica a preservar a "Arte Azul" de Jalisco por meio de métodos tradicionais e profundo respeito por nossa herança.',
+                'home-mission-title': 'Nossa Missão',
+                'home-mission-text': 'Criar uma experiência incomparável de tequila que honre a terra, respeite a tradição e eleve cada momento de celebração por meio de pureza, arte e qualidade sem concessões.',
+                'home-vision-title': 'Nossa Visão',
+                'home-vision-text': 'Ser reconhecida globalmente como o padrão ouro da tequila artesanal, onde cada garrafa Blue Barrel seja vista como uma obra-prima que conecta a cultura mexicana ancestral ao luxo global.',
+                'home-heritage-title': 'Série Patrimônio',
+                'home-expressions-kicker': 'Nossas Expressões',
+                'home-expressions-title': 'Coleção Principal',
+                'home-footer-brand': 'Tequila',
+                'home-footer-tagline': 'Produzindo a melhor tequila do coração de Amatitlán, Jalisco. Uma tradição de excelência, uma arte de viver.',
+                'home-footer-explore': 'Explorar',
+                'home-footer-home': 'Início',
+                'home-footer-about': 'Sobre Nós',
+                'home-footer-collection': 'A Coleção',
+                'home-footer-craft': 'O Processo',
+                'home-footer-contact': 'Contato',
+                'home-footer-drink': 'Beba com Responsabilidade',
+                'home-footer-copy': '&copy; 2026 Blue Barrel Tequila. Todos os direitos reservados.'
+            }
+        };
+
+        function applyHomeLanguage(lang) {
+            const selected = homeTranslations[lang] ? lang : 'en';
+            document.documentElement.lang = selected === 'pt' ? 'pt' : 'en';
+            document.title = homeTranslations[selected].title;
+
+            Object.entries(homeTranslations[selected]).forEach(([id, value]) => {
+                if (id === 'title') return;
+                const el = document.getElementById(id);
+                if (el) el.innerHTML = value;
+            });
+
+            localStorage.setItem('siteLanguage', selected);
+            document.querySelectorAll('[data-lang-switch]').forEach((button) => {
+                const isActive = button.dataset.langSwitch === selected;
+                button.classList.toggle('bg-white', isActive);
+                button.classList.toggle('text-brand-blue', isActive);
+                button.classList.toggle('shadow-sm', isActive);
+                button.classList.toggle('text-white/80', !isActive);
+            });
+        }
+
+        document.querySelectorAll('[data-lang-switch]').forEach((button) => {
+            button.addEventListener('click', () => applyHomeLanguage(button.dataset.langSwitch));
+        });
+
+        // Page Loader
+        window.addEventListener('load', () => {
+            const loader = document.getElementById('loader');
+            loader.classList.add('loader-finished');
+            
+            // Re-enable overflow if age verification is done
+            if (localStorage.getItem('ageVerified') === 'true') {
+                document.body.classList.remove('overflow-hidden');
+            }
+        });
+
+        // Age Verification
+        function confirmAge() {
+            document.getElementById('age-modal').classList.add('hidden');
+            document.body.classList.remove('overflow-hidden');
+            localStorage.setItem('ageVerified', 'true');
+        }
+
+        const homeBackToTopButton = document.getElementById('home-back-to-top');
+
+        homeBackToTopButton.addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        applyHomeLanguage(localStorage.getItem('siteLanguage') || 'en');
+
+        // Check if already verified
+        if (localStorage.getItem('ageVerified') === 'true') {
+            document.getElementById('age-modal').classList.add('hidden');
+        } else {
+            // Already handled by initial body class overflow-hidden
+        }
+
+        // Simple scroll animation effect
+        window.addEventListener('scroll', () => {
+            const nav = document.querySelector('nav');
+            const showBackToTop = window.scrollY > 400;
+            if (window.scrollY > 50) {
+                nav.classList.add('py-2', 'bg-brand-blue/95');
+                nav.classList.remove('py-4', 'bg-brand-blue/90');
+            } else {
+                nav.classList.add('py-4', 'bg-brand-blue/90');
+                nav.classList.remove('py-2', 'bg-brand-blue/95');
+            }
+
+            homeBackToTopButton.classList.toggle('opacity-0', !showBackToTop);
+            homeBackToTopButton.classList.toggle('pointer-events-none', !showBackToTop);
+            homeBackToTopButton.classList.toggle('translate-y-4', !showBackToTop);
+            homeBackToTopButton.classList.toggle('opacity-100', showBackToTop);
+            homeBackToTopButton.classList.toggle('translate-y-0', showBackToTop);
+        });
+    </script>
+</body>
+</html>

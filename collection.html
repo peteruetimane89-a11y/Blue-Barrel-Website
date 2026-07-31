@@ -1,0 +1,1343 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blue Barrel | Collection</title>
+    <link rel="icon" type="image/png" href="assets/Screenshot%202026-05-06%20194858.png">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'brand-blue': '#0B1B2A',
+                        'brand-gold': '#1F6D6A',
+                        'brand-gold-light': '#7DB9B2',
+                        'brand-cream': '#F8F8F6',
+                        'brand-off-white': '#FFFFFF',
+                    },
+                    fontFamily: {
+                        'serif': ['"Playfair Display"', 'serif'],
+                        'sans': ['Montserrat', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        #loader {
+            position: fixed;
+            inset: 0;
+            z-index: 200;
+            background-color: #F8F8F6;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.8s ease-in-out, visibility 0.8s;
+        }
+
+        .loader-logo {
+            width: 120px;
+            height: 120px;
+            border: 2px solid #1F6D6A;
+            border-radius: 50%;
+            border-top-color: transparent;
+            animation: spin 1.5s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loader-text {
+            margin-top: 2rem;
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            color: #0B1B2A;
+            letter-spacing: 0.5em;
+            text-transform: uppercase;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        .loader-finished {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+    </style>
+</head>
+<body class="bg-brand-cream text-brand-blue font-sans overflow-hidden">
+
+    <div id="loader">
+        <div class="relative w-[120px] h-[120px] flex items-center justify-center">
+            <div class="loader-logo absolute inset-0"></div>
+            <img src="assets/Screenshot%202026-05-06%20194858.png" alt="Blue Barrel logo" class="w-16 h-16 object-contain bg-white/80 rounded-full p-3 ring-1 ring-brand-gold/30 shadow-sm">
+        </div>
+        <div class="loader-text tracking-[0.5em]">Blue <span class="text-brand-gold italic">Barrel</span></div>
+    </div>
+
+    <div id="age-modal" class="fixed inset-0 z-[300] bg-brand-blue flex items-center justify-center px-4">
+        <div class="max-w-xl w-full text-center text-white border border-brand-gold/30 p-12 bg-brand-blue/50 backdrop-blur-md">
+            <div class="flex items-center justify-center gap-4 mb-8">
+                <div class="flex h-14 w-14 items-center justify-center rounded-full bg-white shadow-lg ring-2 ring-brand-gold/25">
+                    <img src="assets/Screenshot%202026-05-06%20194858.png" alt="Blue Barrel logo" class="w-9 h-9 object-contain">
+                </div>
+                <div class="text-left leading-none">
+                    <div class="text-[11px] uppercase tracking-[0.42em] text-white/65 mb-2">Blue Barrel</div>
+                    <div id="collection-modal-brand" class="text-3xl font-serif font-bold uppercase tracking-[0.18em] text-white">Collection</div>
+                </div>
+            </div>
+            <h2 id="collection-age-title" class="text-2xl font-serif mb-6">Are you of legal drinking age?</h2>
+            <p id="collection-age-text" class="text-gray-400 mb-8">You must be of legal drinking age in your country to enter this site.</p>
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <button id="collection-age-yes" onclick="confirmAge()" class="bg-brand-gold text-brand-blue px-10 py-3 font-bold tracking-widest uppercase hover:bg-brand-gold-light transition-all">Yes, I am</button>
+                <button id="collection-age-no" onclick="window.location.href='https://www.google.com'" class="border border-white text-white px-10 py-3 font-bold tracking-widest uppercase hover:bg-white hover:text-brand-blue transition-all">No, Exit</button>
+            </div>
+        </div>
+    </div>
+
+    <nav class="fixed w-full z-50 bg-brand-blue/90 backdrop-blur-sm text-white py-4 px-6 md:px-12 flex justify-between items-center border-b border-brand-gold/30">
+        <a href="index.html" class="flex items-center gap-4">
+            <div class="flex h-12 w-12 items-center justify-center rounded-full bg-white shadow-lg ring-2 ring-brand-gold/25">
+                <img src="assets/Screenshot%202026-05-06%20194858.png" alt="Blue Barrel logo" class="w-8 h-8 object-contain">
+            </div>
+            <div class="leading-none">
+                <div class="text-[10px] uppercase tracking-[0.42em] text-white/65 mb-1">Blue Barrel</div>
+                <div id="collection-nav-brand" class="text-xl font-serif font-bold uppercase tracking-[0.2em] text-white">Collection</div>
+            </div>
+        </a>
+        <div class="hidden md:flex space-x-8 text-sm uppercase tracking-widest font-semibold">
+            <a id="collection-nav-home" href="index.html" class="hover:text-brand-gold transition-colors">Home</a>
+            <a id="collection-nav-collection" href="collection.html" class="text-brand-gold transition-colors">Collection</a>
+            <a id="collection-nav-bottles" href="#collection-grid" class="hover:text-brand-gold transition-colors">Bottles</a>
+            <a id="collection-nav-contact" href="#contact" class="hover:text-brand-gold transition-colors">Contact</a>
+        </div>
+        <div class="flex items-center gap-3">
+            <div class="flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-2 py-1">
+                <button type="button" data-lang-switch="en" class="lang-switch rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.28em] text-white/80 transition hover:bg-white/10">EN</button>
+                <button type="button" data-lang-switch="pt" class="lang-switch rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.28em] text-white/80 transition hover:bg-white/10">PT</button>
+            </div>
+            <a id="collection-back-home" href="index.html" class="hidden md:inline-flex border border-white/20 px-5 py-2 text-xs uppercase tracking-[0.3em] hover:bg-white hover:text-brand-blue transition-all">Back Home</a>
+        </div>
+    </nav>
+
+    <header class="relative min-h-[82vh] pt-32 pb-20 px-6 md:px-12 flex items-center justify-center overflow-hidden text-white">
+        <div class="absolute inset-0 bg-[url('assets/Screenshot%202026-07-30%20151543.png')] bg-cover bg-center bg-no-repeat"></div>
+        <div class="absolute inset-0 bg-[#2f170b]/58"></div>
+        <div class="absolute inset-0 bg-gradient-to-r from-[#1d0d05]/70 via-[#7a4b25]/28 to-[#241108]/68"></div>
+        <div class="absolute inset-0 bg-gradient-to-t from-brand-cream via-transparent to-transparent opacity-80"></div>
+        <div class="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(255,241,222,0.12),transparent_55%)]"></div>
+
+        <div class="relative z-10 max-w-5xl w-full text-center">
+            <div class="mx-auto max-w-4xl rounded-[2rem] border border-white/15 bg-[linear-gradient(180deg,rgba(247,239,230,0.22),rgba(247,239,230,0.10))] backdrop-blur-xl shadow-[0_30px_90px_rgba(0,0,0,0.35)] px-8 py-12 md:px-16 md:py-16">
+                <div id="collection-hero-kicker" class="inline-flex items-center gap-3 rounded-full border border-white/20 bg-white/10 px-5 py-2 text-[11px] font-semibold uppercase tracking-[0.45em] text-[#f1dfc9]">
+                    <span class="h-px w-8 bg-[#d7b58a]"></span>
+                    Catalog Page
+                    <span class="h-px w-8 bg-[#d7b58a]"></span>
+                </div>
+                <h1 id="collection-hero-title" class="mt-7 text-5xl md:text-7xl font-serif leading-[0.95] text-white">Blue Barrel Collection</h1>
+                <div class="w-28 h-px bg-[#d7b58a] mx-auto mt-7"></div>
+                <p id="collection-hero-text" class="mt-7 text-lg text-[#f6ede4] font-light leading-relaxed max-w-2xl mx-auto">
+                Explore the complete master collection in one organized page. This layout keeps the current bottles visible and leaves open space for future additions as your range grows.
+                </p>
+                <div class="mt-10 flex flex-col sm:flex-row gap-4 justify-center">
+                    <a id="collection-hero-view" href="#collection-grid" class="bg-[#8a5a2b] text-white px-10 py-4 font-bold tracking-[0.2em] uppercase transition-all duration-500 hover:bg-[#a36b35] shadow-xl">View Bottles</a>
+                    <a id="collection-hero-back" href="index.html" class="border border-[#e6d2bb]/60 bg-white/8 text-[#fff6ee] px-10 py-4 font-bold tracking-[0.2em] uppercase transition-all duration-500 hover:bg-[#f8f1e8] hover:text-[#4d2a16] shadow-lg">Back to Home</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <section id="collection-grid" class="pb-16 px-6 md:px-12">
+            <div class="max-w-[110rem] mx-auto">
+                <div class="text-center mb-16">
+                    <h2 id="collection-grid-title" class="text-4xl md:text-6xl font-serif mb-6">Master Collection</h2>
+                    <div class="w-32 h-px bg-brand-gold mx-auto"></div>
+                    <p id="collection-grid-text" class="mt-6 text-gray-600 max-w-3xl mx-auto font-light">
+                        These are the bottles currently featured on the home page. Each card keeps space for detailed product information while maintaining a clean, premium presentation.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8">
+                    <div class="group bg-white/70 border border-brand-blue/10 p-8 rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-700">
+                        <div class="relative h-[28rem] flex items-center justify-center overflow-hidden rounded-xl bg-brand-off-white">
+                            <img src="assets/Screenshot%202026-04-01%20091600.png" alt="Blue Barrel Blanco bottle" class="w-full h-full object-contain transition-transform duration-1000 group-hover:scale-110">
+                        </div>
+                        <div class="mt-8 space-y-4">
+                            <h4 class="text-brand-gold text-xs uppercase tracking-[0.3em] font-bold">Purity</h4>
+                            <h3 class="text-3xl font-serif">Blanco</h3>
+                            <div class="w-12 h-0.5 bg-brand-gold"></div>
+                            <p class="text-gray-600 text-sm font-light leading-relaxed">Provides a velvety soft sensation with sweet cooked agave, hints of citrus and minerals, finished with black pepper and herbal notes.</p>
+                            <div class="grid grid-cols-2 gap-x-6 gap-y-3 text-xs text-gray-500">
+                                <div><span class="block text-[10px] uppercase tracking-[0.3em] text-brand-gold">Maturation</span>24 days</div>
+                                <div><span class="block text-[10px] uppercase tracking-[0.3em] text-brand-gold">Barrel</span>French oak</div>
+                                <div><span class="block text-[10px] uppercase tracking-[0.3em] text-brand-gold">Water</span>Deep well water</div>
+                                <div><span class="block text-[10px] uppercase tracking-[0.3em] text-brand-gold">Presentation</span>1L</div>
+                                <div><span class="block text-[10px] uppercase tracking-[0.3em] text-brand-gold">Alc. Vol.</span>40%</div>
+                                <div><span class="block text-[10px] uppercase tracking-[0.3em] text-brand-gold">NOM</span>1459</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="group bg-white/70 border border-brand-blue/10 p-8 rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-700">
+                        <div class="relative h-[28rem] flex items-center justify-center overflow-hidden rounded-xl bg-brand-off-white">
+                            <img src="assets/Screenshot%202026-04-01%20091541.png" alt="Blue Barrel Reposado bottle" class="w-full h-full object-contain transition-transform duration-1000 group-hover:scale-110">
+                        </div>
+                        <div class="mt-8 space-y-4">
+                            <h4 class="text-brand-gold text-xs uppercase tracking-[0.3em] font-bold">Balance</h4>
+                            <h3 class="text-3xl font-serif">Reposado</h3>
+                            <div class="w-12 h-0.5 bg-brand-gold"></div>
+                            <p class="text-gray-600 text-sm font-light leading-relaxed">Special taste of cooked agave, vanilla, oak, and slightly fruity notes, with a velvety soft sensation. Finishes with toffee and sweet notes, caramel, and a buttery flavor.</p>
+                            <div class="grid grid-cols-2 gap-x-6 gap-y-3 text-xs text-gray-500">
+                                <div><span class="block text-[10px] uppercase tracking-[0.3em] text-brand-gold">Maturation</span>10 months</div>
+                                <div><span class="block text-[10px] uppercase tracking-[0.3em] text-brand-gold">Barrel</span>French oak</div>
+                                <div><span class="block text-[10px] uppercase tracking-[0.3em] text-brand-gold">Water</span>Deep well water</div>
+                                <div><span class="block text-[10px] uppercase tracking-[0.3em] text-brand-gold">Presentation</span>1L</div>
+                                <div><span class="block text-[10px] uppercase tracking-[0.3em] text-brand-gold">Alc. Vol.</span>40%</div>
+                                <div><span class="block text-[10px] uppercase tracking-[0.3em] text-brand-gold">NOM</span>1459</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="group bg-white/70 border border-brand-blue/10 p-8 rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-700">
+                        <div class="relative h-[28rem] flex items-center justify-center overflow-hidden rounded-xl bg-brand-off-white">
+                            <img src="assets/Screenshot%202026-04-01%20091614.png" alt="Blue Barrel Rosa bottle" class="w-full h-full object-contain transition-transform duration-1000 group-hover:scale-110">
+                        </div>
+                        <div class="mt-8 space-y-4">
+                            <h4 class="text-brand-gold text-xs uppercase tracking-[0.3em] font-bold">Elegance</h4>
+                            <h3 class="text-3xl font-serif">Rosa</h3>
+                            <div class="w-12 h-0.5 bg-brand-gold"></div>
+                            <p class="text-gray-600 text-sm font-light leading-relaxed">Slightly fruity with caramel notes, vanilla, oak, buttery flavor, cooked agave, and chocolate. Finishes with an amazing velvety sensation on the palate.</p>
+                            <div class="grid grid-cols-2 gap-x-6 gap-y-3 text-xs text-gray-500">
+                                <div><span class="block text-[10px] uppercase tracking-[0.3em] text-brand-gold">Maturation</span>10 months</div>
+                                <div><span class="block text-[10px] uppercase tracking-[0.3em] text-brand-gold">Barrel</span>Red wine barrels</div>
+                                <div class="col-span-2"><span class="block text-[10px] uppercase tracking-[0.3em] text-brand-gold">Barrel Notes</span>Used only to obtain its characteristic notes and pinkish hue</div>
+                                <div><span class="block text-[10px] uppercase tracking-[0.3em] text-brand-gold">Water</span>Deep well water</div>
+                                <div><span class="block text-[10px] uppercase tracking-[0.3em] text-brand-gold">Presentation</span>1L</div>
+                                <div><span class="block text-[10px] uppercase tracking-[0.3em] text-brand-gold">Alc. Vol.</span>40%</div>
+                                <div><span class="block text-[10px] uppercase tracking-[0.3em] text-brand-gold">NOM</span>1459</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="group bg-white/70 border border-brand-blue/10 p-8 rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-700">
+                        <div class="relative h-[28rem] flex items-center justify-center overflow-hidden rounded-xl bg-brand-off-white">
+                            <img src="assets/Screenshot%202026-04-01%20091628.png" alt="Blue Barrel Anejo bottle" class="w-full h-full object-contain transition-transform duration-1000 group-hover:scale-110">
+                        </div>
+                        <div class="mt-8 space-y-4">
+                            <h4 class="text-brand-gold text-xs uppercase tracking-[0.3em] font-bold">Complexity</h4>
+                            <h3 class="text-3xl font-serif">Anejo</h3>
+                            <div class="w-12 h-0.5 bg-brand-gold"></div>
+                            <p class="text-gray-600 text-sm font-light leading-relaxed">Provides a light flavor to the palate with a velvety soft sensation where flavors and smells of caramel, chocolate, honey, vanilla, and oak meet a touch of citrus notes.</p>
+                            <div class="grid grid-cols-2 gap-x-6 gap-y-3 text-xs text-gray-500">
+                                <div><span class="block text-[10px] uppercase tracking-[0.3em] text-brand-gold">Maturation</span>24 months</div>
+                                <div><span class="block text-[10px] uppercase tracking-[0.3em] text-brand-gold">Barrel</span>French oak</div>
+                                <div><span class="block text-[10px] uppercase tracking-[0.3em] text-brand-gold">Water</span>Deep well water</div>
+                                <div><span class="block text-[10px] uppercase tracking-[0.3em] text-brand-gold">Presentation</span>1L</div>
+                                <div><span class="block text-[10px] uppercase tracking-[0.3em] text-brand-gold">Alc. Vol.</span>40%</div>
+                                <div><span class="block text-[10px] uppercase tracking-[0.3em] text-brand-gold">NOM</span>1459</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="group bg-white/70 border border-brand-blue/10 p-8 rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-700">
+                        <div class="relative h-[28rem] flex items-center justify-center overflow-hidden rounded-xl bg-brand-off-white">
+                            <img src="assets/Screenshot%202026-04-01%20091645.png" alt="Blue Barrel Extra Anejo bottle" class="w-full h-full object-contain transition-transform duration-1000 group-hover:scale-110">
+                        </div>
+                        <div class="mt-8 space-y-4">
+                            <h4 class="text-brand-gold text-xs uppercase tracking-[0.3em] font-bold">Legacy</h4>
+                            <h3 class="text-3xl font-serif">Extra Anejo</h3>
+                            <div class="w-12 h-0.5 bg-brand-gold"></div>
+                            <p class="text-gray-600 text-sm font-light leading-relaxed">Provides an amazing velvety soft sensation to the palate. Wonderful flavors and aromas of sweet caramel, vanilla, intense wood, nuts, toffee, and chocolate, ending with a special cooked agave note.</p>
+                            <div class="grid grid-cols-2 gap-x-6 gap-y-3 text-xs text-gray-500">
+                                <div><span class="block text-[10px] uppercase tracking-[0.3em] text-brand-gold">Maturation</span>36 months</div>
+                                <div><span class="block text-[10px] uppercase tracking-[0.3em] text-brand-gold">Barrel</span>French oak</div>
+                                <div><span class="block text-[10px] uppercase tracking-[0.3em] text-brand-gold">Water</span>Deep well water</div>
+                                <div><span class="block text-[10px] uppercase tracking-[0.3em] text-brand-gold">Presentation</span>1L</div>
+                                <div><span class="block text-[10px] uppercase tracking-[0.3em] text-brand-gold">Alc. Vol.</span>40%</div>
+                                <div><span class="block text-[10px] uppercase tracking-[0.3em] text-brand-gold">NOM</span>1459</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-center mt-8 mb-16">
+                    <h3 class="text-brand-gold uppercase tracking-[0.5em] font-semibold text-xs mb-6">Room To Grow</h3>
+                    <h2 class="text-4xl md:text-6xl font-serif">More Bottles</h2>
+                    <p class="mt-6 text-gray-600 max-w-2xl mx-auto font-light">
+                        This section keeps the same bottle information from your reference while leaving clean spaces ready for the final product images.
+                    </p>
+                </div>
+
+                <div class="mt-12 overflow-hidden rounded-[2rem] border border-brand-blue/10 shadow-[0_30px_80px_rgba(0,0,0,0.12)] bg-brand-off-white">
+                    <div class="grid lg:grid-cols-[8rem_1fr]">
+                        <div class="bg-[#6a3517] text-white flex items-center justify-center px-4 py-12 border-r border-black/10">
+                            <div class="[writing-mode:vertical-rl] rotate-180 text-2xl md:text-4xl font-serif tracking-[0.2em] uppercase text-center">
+                                Category: Tequila
+                            </div>
+                        </div>
+
+                        <div class="p-8 md:p-12 bg-brand-off-white">
+                            <div class="flex flex-col lg:flex-row lg:items-start gap-8 mb-12">
+                                <div class="rounded-full border-[4px] border-[#8a5a2b] w-44 h-44 flex items-center justify-center text-center bg-white shadow-[0_12px_30px_rgba(106,53,23,0.12)] p-5 ring-4 ring-white shrink-0 mx-auto lg:mx-0">
+                                    <div class="text-[#8a5a2b] leading-none">
+                                        <div class="text-4xl font-serif font-bold uppercase">Mundo</div>
+                                        <div class="text-4xl font-serif font-bold uppercase">de Oro</div>
+                                        <div class="text-xs uppercase tracking-[0.28em] mt-3">Tequila</div>
+                                    </div>
+                                </div>
+
+                                <div class="flex-1 text-center lg:text-left pt-2">
+                                    <h3 class="text-3xl md:text-4xl font-serif uppercase tracking-[0.35em] text-brand-blue">Classic Line</h3>
+                                </div>
+                            </div>
+
+                            <div class="grid xl:grid-cols-3 gap-10">
+                                <div class="space-y-4">
+                                    <div class="min-h-[8rem] rounded-xl border border-brand-gold/20 bg-white flex items-center justify-center p-1.5 shadow-sm">
+                                        <img src="assets/Screenshot%202026-07-21%20182308.png" alt="Mundo de Oro Blanco bottle" class="w-[36%] h-[36%] object-contain object-center">
+                                    </div>
+                                    <div class="space-y-3">
+                                        <h3 class="text-3xl font-serif text-brand-blue uppercase">Mundo de Oro Blanco</h3>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">
+                                            <span class="font-semibold text-brand-blue">Aroma and flavor:</span> Soft with notes of cooked agave, herbs, smooth on the palate.
+                                        </p>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">Vol. Alc. 35% / 750 ML</p>
+                                    </div>
+                                </div>
+
+                                <div class="space-y-4">
+                                    <div class="min-h-[8rem] rounded-xl border border-brand-gold/20 bg-white flex items-center justify-center p-1.5 shadow-sm">
+                                        <img src="assets/Screenshot%202026-07-21%20182322.png" alt="Mundo de Oro Reposado bottle" class="w-[36%] h-[36%] object-contain object-center">
+                                    </div>
+                                    <div class="space-y-3">
+                                        <h3 class="text-3xl font-serif text-brand-blue uppercase">Mundo de Oro Reposado</h3>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">
+                                            <span class="font-semibold text-brand-blue">Aroma and flavor:</span> Soft with a note of vanilla, chocolate and wood, agave.
+                                        </p>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">Vol. Alc. 35% / 750 ML</p>
+                                    </div>
+                                </div>
+
+                                <div class="space-y-4">
+                                    <div class="min-h-[8rem] rounded-xl border border-brand-gold/20 bg-white flex items-center justify-center p-1.5 shadow-sm">
+                                        <img src="assets/Screenshot%202026-07-21%20182352.png" alt="Mundo de Oro Anejo bottle" class="w-[36%] h-[36%] object-contain object-center">
+                                    </div>
+                                    <div class="space-y-3">
+                                        <h3 class="text-3xl font-serif text-brand-blue uppercase">Mundo de Oro Añejo</h3>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">
+                                            <span class="font-semibold text-brand-blue">Aroma and flavor:</span> Soft aroma and flavor with notes of chocolate, vanilla, wood, cooked agave, almonds, walnuts with sweet agave.
+                                        </p>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">Vol. Alc. 35% / 750 ML</p>
+                                    </div>
+                                </div>
+
+                                <div class="space-y-4">
+                                    <div class="min-h-[8rem] rounded-xl border border-brand-gold/20 bg-white flex items-center justify-center p-1.5 shadow-sm">
+                                        <img src="assets/Screenshot%202026-07-21%20182559.png" alt="Mundo de Oro Extra Anejo bottle" class="w-[36%] h-[36%] object-contain object-center">
+                                    </div>
+                                    <div class="space-y-3">
+                                        <h3 class="text-3xl font-serif text-brand-blue uppercase">Mundo de Oro Extra Añejo</h3>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">
+                                            <span class="font-semibold text-brand-blue">Aroma and flavor:</span> Soft aroma with notes of cooked agave and oak accompanied by bitter chocolate, apple and coffee. Flavors of cooked agave, intense wood, bitter chocolate, apple and caramel.
+                                        </p>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">Vol. Alc. 35% / 750 ML</p>
+                                    </div>
+                                </div>
+
+                                <div class="space-y-4">
+                                    <div class="min-h-[8rem] rounded-xl border border-brand-gold/20 bg-white flex items-center justify-center p-1.5 shadow-sm">
+                                        <img src="assets/Screenshot%202026-07-21%20182420.png" alt="Mundo de Oro Plata Pride bottle" class="w-[36%] h-[36%] object-contain object-center">
+                                    </div>
+                                    <div class="space-y-3">
+                                        <h3 class="text-3xl font-serif text-brand-blue uppercase">Mundo de Oro Plata Pride</h3>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">
+                                            <span class="font-semibold text-brand-blue">Aroma and flavor:</span> Aromas of orange, tangerine, grapefruit and lime with light herbal notes and cooked agave, imbuing a pleasing sweetness with a refreshing, lively palate sensation.
+                                        </p>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">Vol. Alc. 35% / 750 ML</p>
+                                    </div>
+                                </div>
+
+                                <div class="space-y-4">
+                                    <div class="min-h-[8rem] rounded-xl border border-brand-gold/20 bg-white flex items-center justify-center p-1.5 shadow-sm">
+                                        <img src="assets/Screenshot%202026-07-21%20182436.png" alt="Mundo de Oro Anejo Cristalino bottle" class="w-[36%] h-[36%] object-contain object-center">
+                                    </div>
+                                    <div class="space-y-3">
+                                        <h3 class="text-3xl font-serif text-brand-blue uppercase">Mundo de Oro Añejo Cristalino</h3>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">
+                                            <span class="font-semibold text-brand-blue">Aroma and flavor:</span> Bright, silvery light tones, fruit aromas, cooked agave and toasted oak, cooked agave wood flavor and exquisite sweetness.
+                                        </p>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">Vol. Alc. 35% / 750 ML</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-12 overflow-hidden rounded-[2rem] border border-brand-blue/10 shadow-[0_30px_80px_rgba(0,0,0,0.12)] bg-brand-off-white">
+                    <div class="grid lg:grid-cols-[8rem_1.1fr_0.95fr]">
+                        <div class="bg-[#6a3517] text-white flex items-center justify-center px-4 py-12 border-r border-black/10">
+                            <div class="[writing-mode:vertical-rl] rotate-180 text-2xl md:text-4xl font-serif tracking-[0.2em] uppercase text-center">
+                                Category: Tequila
+                            </div>
+                        </div>
+
+                        <div class="p-8 md:p-12 bg-brand-off-white">
+                            <div class="flex flex-col lg:flex-row lg:items-start gap-8 mb-12">
+                                <div class="rounded-full border-[4px] border-[#8a5a2b] w-44 h-44 flex items-center justify-center text-center bg-white shadow-[0_12px_30px_rgba(106,53,23,0.12)] p-5 ring-4 ring-white shrink-0 mx-auto lg:mx-0">
+                                    <div class="text-[#8a5a2b] leading-none">
+                                        <div class="text-4xl font-serif font-bold uppercase">Mundo</div>
+                                        <div class="text-4xl font-serif font-bold uppercase">de Oro</div>
+                                        <div class="text-xs uppercase tracking-[0.28em] mt-3">Tequila</div>
+                                    </div>
+                                </div>
+
+                                <div class="flex-1 text-center lg:text-left pt-2">
+                                    <h3 class="text-3xl md:text-4xl font-serif uppercase tracking-[0.35em] text-brand-blue">Artisanal Line</h3>
+                                </div>
+                            </div>
+
+                            <div class="space-y-10">
+                                <div class="grid grid-cols-[11rem_1fr] gap-8 items-start border-b border-brand-blue/10 pb-8">
+                                    <div class="min-h-[14rem] rounded-xl border border-brand-gold/20 bg-white flex items-center justify-center p-3 shadow-sm">
+                                        <img src="assets/Screenshot%202026-07-21%20193850.png" alt="Mundo de Oro Extra Anejo bottle" class="w-full h-full object-contain object-center">
+                                    </div>
+                                    <div class="space-y-4">
+                                        <h3 class="text-3xl font-serif text-brand-blue uppercase">Mundo de Oro Extra Añejo</h3>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">
+                                            <span class="font-semibold text-brand-blue">Aroma and flavor:</span> Soft aroma with notes of cooked agave and oak accompanied by bitter chocolate, apple and coffee. Flavors of cooked agave, intense wood, bitter chocolate, apple and caramel.
+                                        </p>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">Vol. Alc. 35% / 750 ML</p>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-[11rem_1fr] gap-8 items-start">
+                                    <div class="min-h-[14rem] rounded-xl border border-brand-gold/20 bg-white flex items-center justify-center p-3 shadow-sm">
+                                        <img src="assets/Screenshot%202026-07-21%20193915.png" alt="Mundo de Oro Extra Anejo Muertos bottle" class="w-full h-full object-contain object-center">
+                                    </div>
+                                    <div class="space-y-4">
+                                        <h3 class="text-3xl font-serif text-brand-blue uppercase">Mundo de Oro Extra Añejo Muertos</h3>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">
+                                            <span class="font-semibold text-brand-blue">Aroma and flavor:</span> Soft aroma with notes of cooked agave and oak accompanied by bitter chocolate, apple and coffee. Flavors of cooked agave, intense wood, bitter chocolate, apple and caramel.
+                                        </p>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">Vol. Alc. 35% / 750 ML</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-[#f5f3ee] border-l border-brand-blue/10 p-8 md:p-10 flex flex-col">
+                            <div class="rounded-2xl border border-brand-gold/20 bg-white min-h-[34rem] flex items-center justify-center p-3 shadow-lg overflow-hidden">
+                                <img src="assets/Screenshot%202026-07-21%20194047.png" alt="Mundo de Oro Artisanal Line showcase" class="w-full h-full object-contain object-center rounded-xl">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-12 overflow-hidden rounded-[2rem] border border-brand-blue/10 shadow-[0_30px_80px_rgba(0,0,0,0.12)] bg-brand-off-white">
+                    <div class="grid lg:grid-cols-[8rem_1fr]">
+                        <div class="bg-[#6a3517] text-white flex items-center justify-center px-4 py-12 border-r border-black/10">
+                            <div class="[writing-mode:vertical-rl] rotate-180 text-2xl md:text-4xl font-serif tracking-[0.2em] uppercase text-center">
+                                Category: Tequila
+                            </div>
+                        </div>
+
+                        <div class="p-8 md:p-12 bg-brand-off-white">
+                            <div class="flex flex-col lg:flex-row lg:items-center gap-8 mb-12">
+                                <div class="rounded-full border-[4px] border-[#8a5a2b] w-56 h-56 flex items-center justify-center text-center bg-white shadow-[0_12px_30px_rgba(106,53,23,0.12)] p-7 ring-4 ring-white shrink-0 mx-auto lg:mx-0">
+                                    <div class="text-[#8a5a2b] leading-none max-w-[11rem]">
+                                        <div class="text-[2.7rem] font-serif font-bold lowercase tracking-[-0.03em]">insolente</div>
+                                        <div class="text-[0.95rem] uppercase tracking-[0.32em] mt-3">Tequila</div>
+                                    </div>
+                                </div>
+
+                                <div class="flex-1"></div>
+                            </div>
+
+                            <div class="grid md:grid-cols-2 xl:grid-cols-3 gap-x-8 gap-y-10">
+                                <div class="grid grid-cols-[7.5rem_1fr] gap-6 items-start">
+                                    <div class="min-h-[13rem] rounded-xl border border-brand-gold/20 bg-white flex items-center justify-center p-3 shadow-sm">
+                                        <img src="assets/Screenshot%202026-07-30%20152457.png" alt="Insolente Blanco bottle" class="w-full h-full object-contain object-center">
+                                    </div>
+                                    <div class="space-y-3">
+                                        <h3 class="text-3xl font-serif text-brand-blue uppercase leading-none">Insolente Blanco</h3>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">
+                                            <span class="font-semibold text-brand-blue">Maduración:</span> 30 days.
+                                        </p>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">
+                                            <span class="font-semibold text-brand-blue">Aroma and flavor:</span> Smooth with notes of cooked agave, herbs, without being aggressive, smooth on the palate.
+                                        </p>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">Vol. Alc. 35% / 700 ML</p>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-[7.5rem_1fr] gap-6 items-start">
+                                    <div class="min-h-[13rem] rounded-xl border border-brand-gold/20 bg-white flex items-center justify-center p-3 shadow-sm">
+                                        <img src="assets/Screenshot%202026-07-30%20152520.png" alt="Insolente Reposado bottle" class="w-full h-full object-contain object-center">
+                                    </div>
+                                    <div class="space-y-3">
+                                        <h3 class="text-3xl font-serif text-brand-blue uppercase leading-none">Insolente Reposado</h3>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">
+                                            <span class="font-semibold text-brand-blue">Maduración:</span> 11 months.
+                                        </p>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">
+                                            <span class="font-semibold text-brand-blue">Aroma and flavor:</span> Smooth with notes of cooked agave, herbs, soft on the palate.
+                                        </p>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">Vol. Alc. 35% / 700 ML</p>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-[7.5rem_1fr] gap-6 items-start">
+                                    <div class="min-h-[13rem] rounded-xl border border-brand-gold/20 bg-white flex items-center justify-center p-3 shadow-sm">
+                                        <img src="assets/Screenshot%202026-07-30%20152536.png" alt="Insolente Anejo bottle" class="w-full h-full object-contain object-center">
+                                    </div>
+                                    <div class="space-y-3">
+                                        <h3 class="text-3xl font-serif text-brand-blue uppercase leading-none">Insolente Añejo</h3>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">
+                                            <span class="font-semibold text-brand-blue">Maduración:</span> 24 months.
+                                        </p>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">
+                                            <span class="font-semibold text-brand-blue">Aroma and flavor:</span> Smooth with notes of chocolate, vanilla, wood, cooked agave and sweet.
+                                        </p>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">Vol. Alc. 35% / 700 ML</p>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-[7.5rem_1fr] gap-6 items-start">
+                                    <div class="min-h-[13rem] rounded-xl border border-brand-gold/20 bg-white flex items-center justify-center p-3 shadow-sm">
+                                        <img src="assets/Screenshot%202026-07-30%20152615.png" alt="Insolente Extra Anejo Cristalino bottle" class="w-full h-full object-contain object-center">
+                                    </div>
+                                    <div class="space-y-3">
+                                        <h3 class="text-3xl font-serif text-brand-blue uppercase leading-none">Insolente Extra Añejo Cristalino</h3>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">
+                                            <span class="font-semibold text-brand-blue">Maduración:</span> 24 months.
+                                        </p>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">
+                                            <span class="font-semibold text-brand-blue">Aroma and flavor:</span> Fruit trees, cooked agave, roasted oak, cooked agave and exquisite sweetness, exquisite sweetness.
+                                        </p>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">Vol. Alc. 35% / 700 ML</p>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-[7.5rem_1fr] gap-6 items-start">
+                                    <div class="min-h-[13rem] rounded-xl border border-brand-gold/20 bg-white flex items-center justify-center p-3 shadow-sm">
+                                        <img src="assets/Screenshot%202026-07-30%20152652.png" alt="Insolente Extra Anejo bottle" class="w-full h-full object-contain object-center">
+                                    </div>
+                                    <div class="space-y-3">
+                                        <h3 class="text-3xl font-serif text-brand-blue uppercase leading-none">Insolente Extra Añejo</h3>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">
+                                            <span class="font-semibold text-brand-blue">Maduración:</span> 60 months.
+                                        </p>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">
+                                            <span class="font-semibold text-brand-blue">Aroma and flavor:</span> Smooth with chocolate, vanilla, wood, cooked agave, almond, nutty with sweet agave.
+                                        </p>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">Vol. Alc. 35% / 700 ML</p>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-[7.5rem_1fr] gap-6 items-start">
+                                    <div class="min-h-[13rem] rounded-xl border border-brand-gold/20 bg-white flex items-center justify-center p-3 shadow-sm">
+                                        <img src="assets/Screenshot%202026-07-30%20152707.png" alt="Insolente Bandera de Mexico Plata bottle" class="w-full h-full object-contain object-center">
+                                    </div>
+                                    <div class="space-y-3">
+                                        <h3 class="text-3xl font-serif text-brand-blue uppercase leading-none">Insolente Bandera de Mexico Plata</h3>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">
+                                            <span class="font-semibold text-brand-blue">Maduración:</span> 30 days.
+                                        </p>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">
+                                            <span class="font-semibold text-brand-blue">Aroma and flavor:</span> Smooth with notes of cooked agave, herbs, smooth on the palate.
+                                        </p>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">Vol. Alc. 35% / 700 ML</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-12 overflow-hidden rounded-[2rem] border border-brand-blue/10 shadow-[0_30px_80px_rgba(0,0,0,0.12)] bg-brand-off-white">
+                    <div class="grid lg:grid-cols-[8rem_1fr]">
+                        <div class="bg-[#6a3517] text-white flex items-center justify-center px-4 py-12 border-r border-black/10">
+                            <div class="[writing-mode:vertical-rl] rotate-180 text-2xl md:text-4xl font-serif tracking-[0.2em] uppercase text-center">
+                                Category: Tequila
+                            </div>
+                        </div>
+
+                        <div class="p-8 md:p-12 bg-brand-off-white">
+                            <div class="flex flex-col lg:flex-row lg:items-center gap-8 mb-12">
+                                <div class="rounded-full border-[4px] border-[#8a5a2b] w-56 h-56 flex items-center justify-center text-center bg-white shadow-[0_12px_30px_rgba(106,53,23,0.12)] p-7 ring-4 ring-white shrink-0 mx-auto lg:mx-0">
+                                    <div class="text-[#8a5a2b] leading-none max-w-[11rem]">
+                                        <div class="text-[2.7rem] font-serif font-bold lowercase tracking-[-0.03em]">insolente</div>
+                                        <div class="text-[0.95rem] uppercase tracking-[0.32em] mt-3">Tequila</div>
+                                    </div>
+                                </div>
+
+                                <div class="flex-1"></div>
+                            </div>
+
+                            <div class="grid md:grid-cols-2 xl:grid-cols-3 gap-x-8 gap-y-10">
+                                <div class="grid grid-cols-[7.5rem_1fr] gap-6 items-start">
+                                    <div class="min-h-[13rem] rounded-xl border border-brand-gold/20 bg-white flex items-center justify-center p-3 shadow-sm">
+                                        <img src="assets/Screenshot%202026-07-30%20195237.png" alt="Insolente Plata Rosa bottle" class="w-full h-full object-contain object-center">
+                                    </div>
+                                    <div class="space-y-3">
+                                        <h3 class="text-3xl font-serif text-brand-blue uppercase leading-none">Insolente Plata Rosa</h3>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">
+                                            <span class="font-semibold text-brand-blue">Maduración:</span> 3 weeks in red wine barrels.
+                                        </p>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">
+                                            <span class="font-semibold text-brand-blue">Aroma and flavor:</span> Smooth with notes of cooked agave, herbs, without being aggressive, smooth on the palate.
+                                        </p>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">Vol. Alc. 35% / 700 ML</p>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-[7.5rem_1fr] gap-6 items-start">
+                                    <div class="min-h-[13rem] rounded-xl border border-brand-gold/20 bg-white flex items-center justify-center p-3 shadow-sm">
+                                        <img src="assets/Screenshot%202026-07-30%20195251.png" alt="Insolente Plata Love bottle" class="w-full h-full object-contain object-center">
+                                    </div>
+                                    <div class="space-y-3">
+                                        <h3 class="text-3xl font-serif text-brand-blue uppercase leading-none">Insolente Plata Love</h3>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">
+                                            <span class="font-semibold text-brand-blue">Maduración:</span> 30 days.
+                                        </p>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">
+                                            <span class="font-semibold text-brand-blue">Aroma and flavor:</span> Smooth with notes of cooked agave, herbs, without being aggressive, smooth on the palate.
+                                        </p>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">Vol. Alc. 35% / 700 ML</p>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-[7.5rem_1fr] gap-6 items-start">
+                                    <div class="min-h-[13rem] rounded-xl border border-brand-gold/20 bg-white flex items-center justify-center p-3 shadow-sm">
+                                        <img src="assets/Screenshot%202026-07-30%20195314.png" alt="Insolente Mezcal bottle" class="w-full h-full object-contain object-center">
+                                    </div>
+                                    <div class="space-y-3">
+                                        <h3 class="text-3xl font-serif text-brand-blue uppercase leading-none">Insolente Mezcal</h3>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">Mezcal Joven conical stone oven with firewood.</p>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">
+                                            <span class="font-semibold text-brand-blue">Fermentation:</span> White oak wood vats.
+                                        </p>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">
+                                            <span class="font-semibold text-brand-blue">Distillation:</span> 2x
+                                        </p>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">
+                                            <span class="font-semibold text-brand-blue">Resting:</span> Clay pots.
+                                        </p>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">Young Agave Espadin</p>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">Vol. Alc. 42% / 750 ML</p>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-[7.5rem_1fr] gap-6 items-start">
+                                    <div class="min-h-[13rem] rounded-xl border border-brand-gold/20 bg-white flex items-center justify-center p-3 shadow-sm">
+                                        <img src="assets/Screenshot%202026-07-30%20195722.png" alt="Insolente Craneo Anejo bottle" class="w-full h-full object-contain object-center">
+                                    </div>
+                                    <div class="space-y-3">
+                                        <h3 class="text-3xl font-serif text-brand-blue uppercase leading-none">Insolente Cráneo Añejo</h3>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">
+                                            <span class="font-semibold text-brand-blue">Maduration:</span> 24 months.
+                                        </p>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">
+                                            <span class="font-semibold text-brand-blue">Aroma and flavor:</span> Resting in white oak barrels to obtain its exceptional attributes and unique characteristics.
+                                        </p>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">Vol. Alc. 40% / 1L</p>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-[7.5rem_1fr] gap-6 items-start">
+                                    <div class="min-h-[13rem] rounded-xl border border-brand-gold/20 bg-white flex items-center justify-center p-3 shadow-sm">
+                                        <img src="assets/Screenshot%202026-07-30%20195356.png" alt="Insolente Craneo Anejo Mini bottle" class="w-full h-full object-contain object-center">
+                                    </div>
+                                    <div class="space-y-3">
+                                        <h3 class="text-3xl font-serif text-brand-blue uppercase leading-none">Insolente Cráneo Añejo Mini</h3>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">
+                                            <span class="font-semibold text-brand-blue">Maduration:</span> 24 months.
+                                        </p>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">
+                                            <span class="font-semibold text-brand-blue">Aroma and flavor:</span> Resting in white oak barrels to obtain its exceptional attributes and unique characteristics.
+                                        </p>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">Vol. Alc. 35% / 200 ML</p>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-[7.5rem_1fr] gap-6 items-start">
+                                    <div class="min-h-[13rem] rounded-xl border border-brand-gold/20 bg-white flex items-center justify-center p-3 shadow-sm">
+                                        <img src="assets/Screenshot%202026-07-30%20195438.png" alt="Insolente Minis Cuatripack bottle set" class="w-full h-full object-contain object-center">
+                                    </div>
+                                    <div class="space-y-3">
+                                        <h3 class="text-3xl font-serif text-brand-blue uppercase leading-none">Insolente "Minis" Cuatripack</h3>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">Plata</p>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">Reposado</p>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">Añejo</p>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">Extra añejo</p>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">Vol. Alc. 35% / 100 ML</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-12 overflow-hidden rounded-[2rem] border border-brand-blue/10 shadow-[0_30px_80px_rgba(0,0,0,0.12)] bg-brand-off-white">
+                    <div class="grid lg:grid-cols-[8rem_1fr]">
+                        <div class="bg-[#6a3517] text-white flex items-center justify-center px-4 py-12 border-r border-black/10">
+                            <div class="[writing-mode:vertical-rl] rotate-180 text-2xl md:text-4xl font-serif tracking-[0.2em] uppercase text-center">
+                                Category: Tequila
+                            </div>
+                        </div>
+
+                        <div class="p-8 md:p-12 bg-brand-off-white">
+                            <div class="flex flex-col lg:flex-row lg:items-start gap-8 mb-10">
+                                <div class="rounded-full border border-[#8a5a2b] w-44 h-44 flex items-center justify-center text-center bg-white shadow-sm p-6 shrink-0 mx-auto lg:mx-0">
+                                    <div class="text-[#8a5a2b] leading-none">
+                                        <div class="text-[11px] uppercase tracking-[0.35em] mb-3">Tequila</div>
+                                        <div class="text-2xl font-serif font-semibold uppercase">Codigo</div>
+                                        <div class="text-5xl font-serif font-bold">1316</div>
+                                        <div class="text-xs uppercase tracking-[0.18em] mt-3">Master Premium</div>
+                                    </div>
+                                </div>
+
+                                <div class="flex-1 text-center lg:text-left pt-2">
+                                    <h3 class="text-3xl md:text-4xl font-serif uppercase tracking-[0.35em] text-brand-blue">Classic Line</h3>
+                                </div>
+                            </div>
+
+                            <div class="grid md:grid-cols-2 xl:grid-cols-3 gap-x-8 gap-y-10">
+                                <div class="grid grid-cols-[7.5rem_1fr] gap-6 items-start">
+                                    <div class="min-h-[13rem] rounded-xl border border-brand-gold/20 bg-white flex items-center justify-center p-3 shadow-sm">
+                                        <img src="assets/Screenshot%202026-07-30%20200206.png" alt="Codigo 1316 Blanco bottle" class="w-full h-full object-contain object-center">
+                                    </div>
+                                    <div class="space-y-3">
+                                        <h3 class="text-3xl font-serif text-brand-blue uppercase leading-none">Código 1316 Blanco</h3>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">
+                                            <span class="font-semibold text-brand-blue">Visual:</span> Clear agave expression, straight from the distillation process.
+                                        </p>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">
+                                            <span class="font-semibold text-brand-blue">Aroma and Flavor:</span> Soft with notes of cooked agave, herbs smooth on the palate.
+                                        </p>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">
+                                            <span class="font-semibold text-brand-blue">After:</span> Strong and fresh feel.
+                                        </p>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">Vol. Alc. 35% / 750 ML</p>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-[7.5rem_1fr] gap-6 items-start">
+                                    <div class="min-h-[13rem] rounded-xl border border-brand-gold/20 bg-white flex items-center justify-center p-3 shadow-sm">
+                                        <img src="assets/Screenshot%202026-07-30%20200229.png" alt="Codigo 1316 Blanco Coco bottle" class="w-full h-full object-contain object-center">
+                                    </div>
+                                    <div class="space-y-3">
+                                        <h3 class="text-3xl font-serif text-brand-blue uppercase leading-none">Código 1316 Blanco Coco</h3>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">
+                                            <span class="font-semibold text-brand-blue">Visual:</span> Clear expression of agave, straight from the distillation process.
+                                        </p>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">
+                                            <span class="font-semibold text-brand-blue">Aroma and flavor:</span> Smooth with notes of cooked agave, herbs and a slight hint of coconut.
+                                        </p>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">
+                                            <span class="font-semibold text-brand-blue">After:</span> Strong flavor with a fresh sensation.
+                                        </p>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">Vol. Alc. 35% / 750 ML</p>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-[7.5rem_1fr] gap-6 items-start">
+                                    <div class="min-h-[13rem] rounded-xl border border-brand-gold/20 bg-white flex items-center justify-center p-3 shadow-sm">
+                                        <img src="assets/Screenshot%202026-07-30%20200241.png" alt="Codigo 1316 Plata Pink bottle" class="w-full h-full object-contain object-center">
+                                    </div>
+                                    <div class="space-y-3">
+                                        <h3 class="text-3xl font-serif text-brand-blue uppercase leading-none">Código 1316 Plata Pink</h3>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">
+                                            <span class="font-semibold text-brand-blue">Visual:</span> Clear agave expression, straight from the distillation process.
+                                        </p>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">
+                                            <span class="font-semibold text-brand-blue">Aroma and Flavor:</span> Soft with notes of cooked agave, herbs smooth on the palate.
+                                        </p>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">
+                                            <span class="font-semibold text-brand-blue">After:</span> Strong and fresh feel.
+                                        </p>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">To obtain its characteristic notes and pink color, is stored in oak barrels previously used with red wine for 5 days.</p>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">Vol. Alc. 35% / 750 ML</p>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-[7.5rem_1fr] gap-6 items-start">
+                                    <div class="min-h-[13rem] rounded-xl border border-brand-gold/20 bg-white flex items-center justify-center p-3 shadow-sm">
+                                        <img src="assets/Screenshot%202026-07-30%20200252.png" alt="Codigo 1316 Reposado bottle" class="w-full h-full object-contain object-center">
+                                    </div>
+                                    <div class="space-y-3">
+                                        <h3 class="text-3xl font-serif text-brand-blue uppercase leading-none">Código 1316 Reposado</h3>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">
+                                            <span class="font-semibold text-brand-blue">Visual:</span> Deep golden hues.
+                                        </p>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">
+                                            <span class="font-semibold text-brand-blue">Aroma and Flavor:</span> Mild taste with a notes of vanilla, chocolate and wood, agave.
+                                        </p>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">
+                                            <span class="font-semibold text-brand-blue">After:</span> Mild cooked agave taste.
+                                        </p>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">Vol. Alc. 35% / 750 ML</p>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-[7.5rem_1fr] gap-6 items-start">
+                                    <div class="min-h-[13rem] rounded-xl border border-brand-gold/20 bg-white flex items-center justify-center p-3 shadow-sm">
+                                        <img src="assets/Screenshot%202026-07-30%20200305.png" alt="Codigo 1316 Anejo bottle" class="w-full h-full object-contain object-center">
+                                    </div>
+                                    <div class="space-y-3">
+                                        <h3 class="text-3xl font-serif text-brand-blue uppercase leading-none">Código 1316 Añejo</h3>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">
+                                            <span class="font-semibold text-brand-blue">Visual:</span> Golden amber color.
+                                        </p>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">
+                                            <span class="font-semibold text-brand-blue">Aroma and Flavor:</span> Soft aroma and flavor with notes of chocolate, vanilla, wood, cooked agave, almonds, walnuts with sweet agave.
+                                        </p>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">
+                                            <span class="font-semibold text-brand-blue">After:</span> Powerful cooked agave taste.
+                                        </p>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">Vol. Alc. 35% / 750 ML</p>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-[7.5rem_1fr] gap-6 items-start">
+                                    <div class="min-h-[13rem] rounded-xl border border-brand-gold/20 bg-white flex items-center justify-center p-3 shadow-sm">
+                                        <img src="assets/Screenshot%202026-07-30%20200322.png" alt="Codigo 1316 Anejo Dark bottle" class="w-full h-full object-contain object-center">
+                                    </div>
+                                    <div class="space-y-3">
+                                        <h3 class="text-3xl font-serif text-brand-blue uppercase leading-none">Código 1316 Añejo Dark</h3>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">
+                                            <span class="font-semibold text-brand-blue">Appearance:</span> Dark amber tones.
+                                        </p>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">
+                                            <span class="font-semibold text-brand-blue">Aroma and flavor:</span> Intense chocolate, roasted coffee, vanilla, caramel, wood.
+                                        </p>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">
+                                            <span class="font-semibold text-brand-blue">Finish:</span> Intense chocolate, caramel, wood, roasted coffee.
+                                        </p>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">Vol. Alc. 35% / 750 ML</p>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-[7.5rem_1fr] gap-6 items-start">
+                                    <div class="min-h-[13rem] rounded-xl border border-brand-gold/20 bg-white flex items-center justify-center p-3 shadow-sm">
+                                        <img src="assets/Screenshot%202026-07-30%20200334.png" alt="Codigo 1316 Extra Anejo bottle" class="w-full h-full object-contain object-center">
+                                    </div>
+                                    <div class="space-y-3">
+                                        <h3 class="text-3xl font-serif text-brand-blue uppercase leading-none">Código 1316 Extra Añejo</h3>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">
+                                            <span class="font-semibold text-brand-blue">Visual:</span> Dark amber hues.
+                                        </p>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">
+                                            <span class="font-semibold text-brand-blue">Aroma and Flavor:</span> Soft aroma and flavor with notes of chocolate, vanilla wood, cooked agave, almonds walnuts with sweet agave.
+                                        </p>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">
+                                            <span class="font-semibold text-brand-blue">After:</span> Powerful cooked agave taste.
+                                        </p>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">Vol. Alc. 35% / 750 ML</p>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-[7.5rem_1fr] gap-6 items-start">
+                                    <div class="min-h-[13rem] rounded-xl border border-brand-gold/20 bg-white flex items-center justify-center p-3 shadow-sm">
+                                        <img src="assets/Screenshot%202026-07-30%20200346.png" alt="Codigo 1316 Anejo Cristalino bottle" class="w-full h-full object-contain object-center">
+                                    </div>
+                                    <div class="space-y-3">
+                                        <h3 class="text-3xl font-serif text-brand-blue uppercase leading-none">Código 1316 Añejo Cristalino</h3>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">
+                                            <span class="font-semibold text-brand-blue">Visual:</span> Bright and silver luminous tones.
+                                        </p>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">
+                                            <span class="font-semibold text-brand-blue">Aroma and Flavor:</span> Notes of vanilla, citric and agave with a exquisite taste of toasted oak and a base cooked agave flavor.
+                                        </p>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">
+                                            <span class="font-semibold text-brand-blue">After:</span> Powerful cooked agave taste.
+                                        </p>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">Vol. Alc. 35% / 750 ML</p>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-[7.5rem_1fr] gap-6 items-start">
+                                    <div class="min-h-[13rem] rounded-xl border border-brand-gold/20 bg-white flex items-center justify-center p-3 shadow-sm">
+                                        <img src="assets/Screenshot%202026-07-30%20200400.png" alt="Codigo 1316 Mini Set Pack" class="w-full h-full object-contain object-center">
+                                    </div>
+                                    <div class="space-y-3">
+                                        <h3 class="text-3xl font-serif text-brand-blue uppercase leading-none">Código 1316 Mini Set Pack</h3>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">Blanco</p>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">Reposado</p>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">Añejo</p>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">Extra añejo</p>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">50 ml c/u</p>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">Vol. Alc. 35%</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="future" class="pb-24 px-6 md:px-12">
+            <div class="max-w-[110rem] mx-auto">
+                <div class="overflow-hidden rounded-[2rem] border border-brand-blue/10 shadow-[0_30px_80px_rgba(0,0,0,0.12)] bg-brand-off-white">
+                    <div class="grid lg:grid-cols-[8rem_1.2fr_0.95fr] min-h-[58rem]">
+                        <div class="bg-[#6a3517] text-white flex items-center justify-center px-4 py-12 border-r border-black/10">
+                            <div class="[writing-mode:vertical-rl] rotate-180 text-2xl md:text-4xl font-serif tracking-[0.2em] uppercase text-center">
+                                Category: Tequila
+                            </div>
+                        </div>
+
+                        <div class="p-8 md:p-12 space-y-10 bg-brand-off-white">
+                            <div class="text-center lg:text-left">
+                                <p class="text-base md:text-lg font-semibold text-brand-blue">
+                                    1st Tequila in the world crushed in wooden trunk with a unique ancestral process.
+                                </p>
+                            </div>
+
+                            <div class="rounded-full border-[4px] border-[#8a5a2b] w-44 h-44 flex items-center justify-center mx-auto lg:mx-0 text-center bg-white shadow-[0_12px_30px_rgba(106,53,23,0.12)] p-5 ring-4 ring-white">
+                                <div class="flex flex-col items-center justify-center gap-3">
+                                    <div class="text-[#8a5a2b] text-[10px] uppercase tracking-[0.35em]">Series</div>
+                                    <img src="assets/Screenshot%202026-07-21%20175158.png" alt="Arresgado series logo" class="w-full max-w-[8rem] h-auto object-contain object-center">
+                                </div>
+                            </div>
+
+                            <div class="space-y-8">
+                                <div class="grid grid-cols-[9rem_1fr] gap-8 items-stretch border-b border-brand-blue/10 pb-8">
+                                    <div class="h-full min-h-[18rem] rounded-xl border border-brand-gold/20 bg-white flex items-center justify-center p-3 shadow-sm">
+                                        <img src="assets/Screenshot%202026-07-04%20223335.png" alt="Arresgado Blanco bottle" class="w-full h-full object-contain object-center">
+                                    </div>
+                                    <div class="space-y-4">
+                                        <h3 class="text-3xl font-serif text-brand-blue uppercase">Arresgado Blanco</h3>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">
+                                            <span class="font-semibold text-brand-blue">View:</span> Translucent, crystalline and brilliant, very unctuous in the glass, dense body, numerous tears and long and long, slender end of the legs, platinum color clean rims in the glass.
+                                        </p>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">
+                                            <span class="font-semibold text-brand-blue">Smell:</span> Little alcohol perception, mineral, herbal, very fresh menthol, citrus notes of grapefruit, agave honey, olive tree, wet earth, black pepper, smoked.
+                                        </p>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">
+                                            <span class="font-semibold text-brand-blue">Taste:</span> Sweet agave honey, grapefruit notes, subtle herbal notes, slightly astringent, marked menthol pepper, little alcohol detected, and light smoky finish, dense with agave aftertaste.
+                                        </p>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">Vol. Alc. 40% / 750 ML</p>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-[9rem_1fr] gap-8 items-stretch border-b border-brand-blue/10 pb-8">
+                                    <div class="h-full min-h-[18rem] rounded-xl border border-brand-gold/20 bg-white flex items-center justify-center p-3 shadow-sm">
+                                        <img src="assets/Screenshot%202026-07-21%20173322.png" alt="Arresgado Reposado bottle" class="w-full h-full object-contain object-center">
+                                    </div>
+                                    <div class="space-y-4">
+                                        <h3 class="text-3xl font-serif text-brand-blue uppercase">Arresgado Reposado</h3>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">
+                                            <span class="font-semibold text-brand-blue">View:</span> Light straw yellow, clean, bright tones, inside the glass, coppery edges with golden yellow glints. Light unctuousness with small tears and predominantly long, slender legs.
+                                        </p>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">
+                                            <span class="font-semibold text-brand-blue">Smell:</span> Little perception of alcohol, notes of butter, lingering olive tree, agave honey, caramel, persistent note of grapefruit, very present menthol, smoked, light notes of wet earth, hints of oak.
+                                        </p>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">
+                                            <span class="font-semibold text-brand-blue">Taste:</span> Caramel, smoky, agave honey, lingering citrus notes, hints of light vanilla, light notes of oak, astringent, slightly floral to jasmine, excellent floral jasmine, excellent finish in the mouth very fresh, smoky and great aftertaste smoky and great spicy and olive aftertaste.
+                                        </p>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed"><span class="font-semibold text-brand-blue">Aging:</span> 3 months in French oak barrels.</p>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">Vol. Alc. 40% / 750 ML</p>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-[9rem_1fr] gap-8 items-stretch">
+                                    <div class="h-full min-h-[18rem] rounded-xl border border-brand-gold/20 bg-white flex items-center justify-center p-3 shadow-sm">
+                                        <img src="assets/Screenshot%202026-07-21%20173345.png" alt="Arresgado Anejo bottle" class="w-full h-full object-contain object-center">
+                                    </div>
+                                    <div class="space-y-4">
+                                        <h3 class="text-3xl font-serif text-brand-blue uppercase">Arresgado Anejo</h3>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">
+                                            <span class="font-semibold text-brand-blue">View:</span> Bright amber gold, inside the glass, coppery edges with amber yellow flashes. Light unctuousness with small tears and predominantly long, slender legs.
+                                        </p>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">
+                                            <span class="font-semibold text-brand-blue">Smell:</span> Notes of butter, lingering olive, agave honey, caramel, persistent note of grapefruit, very present menthol, smoky, light notes of wet earth, hints of oak.
+                                        </p>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">
+                                            <span class="font-semibold text-brand-blue">Taste:</span> Caramel, smoky, agave honey, lingering citrus note, strong hints of vanilla and oak, astringent, slightly floral jasmine, excellent finish with strong smoky flavor and great spicy aftertaste.
+                                        </p>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed"><span class="font-semibold text-brand-blue">Aging:</span> 16 months in American oak barrels.</p>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">Vol. Alc. 49% / 750 ML</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-[#f5f3ee] border-l border-brand-blue/10 p-8 md:p-10 flex flex-col">
+                            <div class="rounded-2xl border border-brand-gold/20 bg-white h-[30rem] flex items-center justify-center p-3 shadow-lg overflow-hidden">
+                                <img src="assets/Screenshot%202026-07-03%20223113.png" alt="Arresgado bottle showcase" class="w-full h-full object-contain object-center rounded-xl">
+                            </div>
+
+                            <div class="mt-8 rounded-2xl border border-brand-blue/10 bg-white p-8">
+                                <h4 class="text-2xl font-serif text-brand-blue mb-4">Production Information</h4>
+                                <div class="space-y-3 text-sm text-gray-600 font-light leading-relaxed">
+                                    <p><span class="font-semibold text-brand-blue">Cooking:</span> Converted conical furnace of clay, slow and fire.</p>
+                                    <p><span class="font-semibold text-brand-blue">Extraction:</span> Crushed in canoe and wooden mallet.</p>
+                                    <p><span class="font-semibold text-brand-blue">Fermentation:</span> In American oak barrels.</p>
+                                    <p><span class="font-semibold text-brand-blue">Double distilled:</span> In copper still.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-12 overflow-hidden rounded-[2rem] border border-brand-blue/10 shadow-[0_30px_80px_rgba(0,0,0,0.12)] bg-brand-off-white">
+                    <div class="grid lg:grid-cols-[8rem_1.2fr_0.95fr]">
+                        <div class="bg-[#6a3517] text-white flex items-center justify-center px-4 py-12 border-r border-black/10">
+                            <div class="[writing-mode:vertical-rl] rotate-180 text-2xl md:text-4xl font-serif tracking-[0.2em] uppercase text-center">
+                                Category: Tequila
+                            </div>
+                        </div>
+
+                        <div class="p-8 md:p-12 bg-brand-off-white">
+                            <div class="flex flex-col lg:flex-row lg:items-start gap-8 mb-10">
+                                <div class="rounded-full border border-[#8a5a2b] w-44 h-44 flex items-center justify-center text-center bg-white shadow-sm p-6 shrink-0 mx-auto lg:mx-0">
+                                    <div class="text-[#8a5a2b] leading-none">
+                                        <div class="text-[11px] uppercase tracking-[0.35em] mb-3">Tequila</div>
+                                        <div class="text-2xl font-serif font-semibold uppercase">Codigo</div>
+                                        <div class="text-5xl font-serif font-bold">1316</div>
+                                        <div class="text-xs uppercase tracking-[0.18em] mt-3">Master Premium</div>
+                                    </div>
+                                </div>
+
+                                <div class="flex-1 text-center lg:text-left pt-2">
+                                    <h3 class="text-3xl md:text-4xl font-serif uppercase tracking-[0.35em] text-brand-blue">Línea Artesanal</h3>
+                                </div>
+                            </div>
+
+                            <div class="space-y-8">
+                                <div class="grid grid-cols-[10rem_1fr] gap-8 items-stretch border-b border-brand-blue/10 pb-8">
+                                    <div class="min-h-[17rem] rounded-xl border border-brand-gold/20 bg-white flex items-center justify-center p-3 shadow-sm">
+                                        <img src="assets/Screenshot%202026-07-21%20175700.png" alt="Codigo 1316 Extra Anejo bottle" class="w-full h-full object-contain object-center">
+                                    </div>
+                                    <div class="space-y-4">
+                                        <h3 class="text-3xl font-serif text-brand-blue uppercase">Codigo 1316 Extra Añejo</h3>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">
+                                            <span class="font-semibold text-brand-blue">Visual:</span> Dark amber hues.
+                                        </p>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">
+                                            <span class="font-semibold text-brand-blue">Aroma and Flavor:</span> Soft aroma and flavor with notes of chocolate, vanilla wood, cooked agave, almonds walnuts with sweet agave.
+                                        </p>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">
+                                            <span class="font-semibold text-brand-blue">After:</span> Powerful cooked agave taste.
+                                        </p>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">Vol. Alc. 35% / 750 ML</p>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-[10rem_1fr] gap-8 items-stretch">
+                                    <div class="min-h-[17rem] rounded-xl border border-brand-gold/20 bg-white flex items-center justify-center p-3 shadow-sm">
+                                        <img src="assets/Screenshot%202026-07-21%20175737.png" alt="Codigo 1316 Extra Anejo bottle art edition" class="w-full h-full object-contain object-center">
+                                    </div>
+                                    <div class="space-y-4">
+                                        <h3 class="text-3xl font-serif text-brand-blue uppercase">Codigo 1316 Extra Añejo</h3>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">
+                                            <span class="font-semibold text-brand-blue">Visual:</span> Dark amber hues.
+                                        </p>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">
+                                            <span class="font-semibold text-brand-blue">Aroma and Flavor:</span> Soft aroma and flavor with notes of chocolate, vanilla wood, cooked agave, almonds walnuts with sweet agave.
+                                        </p>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">
+                                            <span class="font-semibold text-brand-blue">After:</span> Powerful cooked agave taste.
+                                        </p>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">Vol. Alc. 35% / 750 ML</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-[#f5f3ee] border-l border-brand-blue/10 p-8 md:p-10 flex flex-col">
+                            <div class="rounded-2xl border border-brand-gold/20 bg-white p-8 shadow-sm">
+                                <div class="grid grid-cols-[10rem_1fr] gap-8 items-stretch">
+                                    <div class="min-h-[17rem] rounded-xl border border-brand-gold/20 bg-white flex items-center justify-center p-3 shadow-sm">
+                                        <img src="assets/Screenshot%202026-07-21%20175816.png" alt="Codigo 1316 Anejo bottle" class="w-full h-full object-contain object-center">
+                                    </div>
+                                    <div class="space-y-4">
+                                        <h3 class="text-3xl font-serif text-brand-blue uppercase">Codigo 1316 Añejo</h3>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">
+                                            <span class="font-semibold text-brand-blue">Visual:</span> Golden amber color
+                                        </p>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">
+                                            <span class="font-semibold text-brand-blue">Aroma and Flavor:</span> Soft aroma and flavor with notes of chocolate, vanilla, wood, cooked agave, almonds, walnuts with sweet agave.
+                                        </p>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">
+                                            <span class="font-semibold text-brand-blue">After:</span> Powerful cooked agave taste.
+                                        </p>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">Vol. Alc. 35% / 750 ML</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-12 overflow-hidden rounded-[2rem] border border-brand-blue/10 shadow-[0_30px_80px_rgba(0,0,0,0.12)] bg-brand-off-white">
+                    <div class="grid lg:grid-cols-[8rem_1fr]">
+                        <div class="bg-[#6a3517] text-white flex items-center justify-center px-4 py-12 border-r border-black/10">
+                            <div class="[writing-mode:vertical-rl] rotate-180 text-2xl md:text-4xl font-serif tracking-[0.2em] uppercase text-center">
+                                Category: Tequila
+                            </div>
+                        </div>
+
+                        <div class="p-8 md:p-12 bg-brand-off-white">
+                            <div class="flex flex-col lg:flex-row lg:items-center gap-8 mb-12">
+                                <div class="rounded-full border-[4px] border-[#8a5a2b] w-44 h-44 flex items-center justify-center text-center bg-white shadow-[0_12px_30px_rgba(106,53,23,0.12)] p-5 ring-4 ring-white shrink-0 mx-auto lg:mx-0">
+                                    <div class="flex flex-col items-center justify-center gap-3">
+                                        <div class="text-[#8a5a2b] text-xs uppercase tracking-[0.28em]">Tequila</div>
+                                        <img src="assets/Screenshot%202026-07-21%20180848.png" alt="Dos Locos series logo" class="w-full max-w-[7.75rem] h-auto object-contain object-center">
+                                    </div>
+                                </div>
+
+                                <div class="flex-1"></div>
+                            </div>
+
+                            <div class="space-y-8">
+                                <div class="grid grid-cols-[10rem_1fr] gap-8 items-stretch border-b border-brand-blue/10 pb-8">
+                                    <div class="min-h-[17rem] rounded-xl border border-brand-gold/20 bg-white flex items-center justify-center p-3 shadow-sm">
+                                        <img src="assets/Screenshot%202026-07-21%20180641.png" alt="Dos Locos Blanco bottle" class="w-[78%] h-[78%] object-contain object-center">
+                                    </div>
+                                    <div class="space-y-4">
+                                        <h3 class="text-3xl font-serif text-brand-blue uppercase">Dos Locos Blanco</h3>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">
+                                            <span class="font-semibold text-brand-blue">Appearance:</span> Translucent, crystalline, and bright, very smooth in the glass and dense in body.
+                                        </p>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">
+                                            <span class="font-semibold text-brand-blue">Aroma:</span> Intense with notes of cooked agave, herbal, light smoky aroma with spices and citrus.
+                                        </p>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">
+                                            <span class="font-semibold text-brand-blue">Palate:</span> Smoky, subtle herbal notes, and citrus with cooked agave and a touch of spice.
+                                        </p>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">
+                                            <span class="font-semibold text-brand-blue">Finish:</span> Strong flavor with a woody sensation and light smokiness, dense with a great aftertaste and presence.
+                                        </p>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">Vol. Alc. 40% / 700 ML</p>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-[10rem_1fr] gap-8 items-stretch">
+                                    <div class="min-h-[17rem] rounded-xl border border-brand-gold/20 bg-white flex items-center justify-center p-3 shadow-sm">
+                                        <img src="assets/Screenshot%202026-07-21%20180603.png" alt="Dos Locos Reposado Cristalino bottle" class="w-full h-full object-contain object-center">
+                                    </div>
+                                    <div class="space-y-4">
+                                        <h3 class="text-3xl font-serif text-brand-blue uppercase">Dos Locos Reposado Cristalino</h3>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">
+                                            <span class="font-semibold text-brand-blue">Appearance:</span> Translucent, crystalline, and bright, very smooth in the glass and dense in body.
+                                        </p>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">
+                                            <span class="font-semibold text-brand-blue">Aroma:</span> Notes of fresh agave, light woody aroma, vanilla, and citrus.
+                                        </p>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">
+                                            <span class="font-semibold text-brand-blue">Palate:</span> Slightly woody, subtle citrus notes, cooked agave, vanilla, almond, and spices.
+                                        </p>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">
+                                            <span class="font-semibold text-brand-blue">Finish:</span> Strong flavor with a woody sensation and light smokiness, dense with a great aftertaste.
+                                        </p>
+                                        <p class="text-sm text-gray-600 font-light leading-relaxed">Vol. Alc. 40% / 700 ML</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer id="contact" class="bg-brand-blue text-white pt-20 pb-10 border-t border-brand-gold/20">
+        <div class="max-w-7xl mx-auto px-6 md:px-12 grid grid-cols-1 md:grid-cols-4 gap-12 mb-16">
+            <div class="md:col-span-2">
+                <div class="flex items-center gap-4 mb-6">
+                    <div class="flex h-14 w-14 items-center justify-center rounded-full bg-white shadow-lg ring-2 ring-brand-gold/25">
+                        <img src="assets/Screenshot%202026-05-06%20194858.png" alt="Blue Barrel logo" class="w-9 h-9 object-contain">
+                    </div>
+                    <div class="leading-none">
+                        <div class="text-[11px] uppercase tracking-[0.42em] text-white/60 mb-2">Blue Barrel</div>
+                        <div class="text-3xl font-serif font-bold uppercase tracking-[0.18em] text-white">Collection</div>
+                    </div>
+                </div>
+                <p id="collection-footer-tagline" class="text-gray-400 max-w-sm mb-6 italic">A curated catalog page for the Blue Barrel range, designed to grow with your collection.</p>
+                <div class="flex space-x-6">
+                    <a href="https://www.facebook.com/" target="_blank" class="text-brand-gold hover:text-white transition-colors">Facebook</a>
+                    <a href="https://www.instagram.com/" target="_blank" class="text-brand-gold hover:text-white transition-colors">Instagram</a>
+                    <a id="collection-footer-home-social" href="index.html" class="text-brand-gold hover:text-white transition-colors">Home</a>
+                </div>
+            </div>
+            <div>
+                <h4 id="collection-footer-explore" class="text-brand-gold uppercase tracking-widest font-bold mb-6">Explore</h4>
+                <ul class="space-y-4 text-sm text-gray-300">
+                    <li><a id="collection-footer-home" href="index.html" class="hover:text-white transition-colors">Home</a></li>
+                    <li><a id="collection-footer-master" href="#collection-grid" class="hover:text-white transition-colors">Master Collection</a></li>
+                    <li><a id="collection-footer-future" href="#future" class="hover:text-white transition-colors">Future Bottles</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 id="collection-footer-contact" class="text-brand-gold uppercase tracking-widest font-bold mb-6">Contact</h4>
+                <ul class="space-y-4 text-sm text-gray-300">
+                    <li>Postal: 99 Swart Drive, 29 Lindos Villa Med, Gauteng 1685</li>
+                    <li>Residential: 99 Swart Drive, 29 Lindos Villa Med, Midrand, Gauteng 1685</li>
+                    <li>comercial@bbarrel.co.za</li>
+                    <li>Call:+27 (63) 4500877</li>
+                </ul>
+            </div>
+        </div>
+        <div id="collection-footer-copy" class="text-center pt-10 border-t border-white/10 text-xs text-gray-500 uppercase tracking-widest">
+            &copy; 2026 Blue Barrel Tequila. All Rights Reserved.
+        </div>
+    </footer>
+
+    <button
+        id="back-to-top"
+        type="button"
+        aria-label="Back to top"
+        class="fixed bottom-6 right-6 z-[120] flex h-14 w-14 items-center justify-center rounded-full border border-white/20 bg-brand-blue text-white shadow-[0_18px_40px_rgba(0,0,0,0.22)] transition-all duration-300 hover:-translate-y-1 hover:bg-brand-gold focus:outline-none focus:ring-2 focus:ring-brand-gold/60 opacity-0 pointer-events-none translate-y-4"
+    >
+        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"></path>
+        </svg>
+    </button>
+
+    <script>
+        const collectionTranslations = {
+            en: {
+                title: 'Blue Barrel | Collection',
+                'collection-modal-brand': 'Collection',
+                'collection-age-title': 'Are you of legal drinking age?',
+                'collection-age-text': 'You must be of legal drinking age in your country to enter this site.',
+                'collection-age-yes': 'Yes, I am',
+                'collection-age-no': 'No, Exit',
+                'collection-nav-brand': 'Collection',
+                'collection-nav-home': 'Home',
+                'collection-nav-collection': 'Collection',
+                'collection-nav-bottles': 'Bottles',
+                'collection-nav-contact': 'Contact',
+                'collection-back-home': 'Back Home',
+                'collection-hero-kicker': '<span class="h-px w-8 bg-[#d7b58a]"></span>Catalog Page<span class="h-px w-8 bg-[#d7b58a]"></span>',
+                'collection-hero-title': 'Blue Barrel Collection',
+                'collection-hero-text': 'Explore the complete master collection in one organized page. This layout keeps the current bottles visible and leaves open space for future additions as your range grows.',
+                'collection-hero-view': 'View Bottles',
+                'collection-hero-back': 'Back to Home',
+                'collection-grid-title': 'Master Collection',
+                'collection-grid-text': 'These are the bottles currently featured on the home page. Each card keeps space for detailed product information while maintaining a clean, premium presentation.',
+                'collection-footer-tagline': 'A curated catalog page for the Blue Barrel range, designed to grow with your collection.',
+                'collection-footer-home-social': 'Home',
+                'collection-footer-explore': 'Explore',
+                'collection-footer-home': 'Home',
+                'collection-footer-master': 'Master Collection',
+                'collection-footer-future': 'Future Bottles',
+                'collection-footer-contact': 'Contact',
+                'collection-footer-copy': '&copy; 2026 Blue Barrel Tequila. All Rights Reserved.'
+            },
+            pt: {
+                title: 'Blue Barrel | Coleção',
+                'collection-modal-brand': 'Coleção',
+                'collection-age-title': 'Você tem idade legal para consumir bebidas alcoólicas?',
+                'collection-age-text': 'Você precisa ter a idade legal para consumir bebidas alcoólicas em seu país para entrar neste site.',
+                'collection-age-yes': 'Sim, tenho',
+                'collection-age-no': 'Não, sair',
+                'collection-nav-brand': 'Coleção',
+                'collection-nav-home': 'Início',
+                'collection-nav-collection': 'Coleção',
+                'collection-nav-bottles': 'Garrafas',
+                'collection-nav-contact': 'Contato',
+                'collection-back-home': 'Voltar ao Início',
+                'collection-hero-kicker': '<span class="h-px w-8 bg-[#d7b58a]"></span>Página de Catálogo<span class="h-px w-8 bg-[#d7b58a]"></span>',
+                'collection-hero-title': 'Coleção Blue Barrel',
+                'collection-hero-text': 'Explore a coleção principal completa em uma página organizada. Este layout mantém as garrafas atuais visíveis e deixa espaço aberto para futuras adições conforme sua linha cresce.',
+                'collection-hero-view': 'Ver Garrafas',
+                'collection-hero-back': 'Voltar ao Início',
+                'collection-grid-title': 'Coleção Principal',
+                'collection-grid-text': 'Estas são as garrafas atualmente destacadas na página inicial. Cada card mantém espaço para informações detalhadas do produto, preservando uma apresentação limpa e premium.',
+                'collection-footer-tagline': 'Uma página de catálogo curada para a linha Blue Barrel, pensada para crescer com sua coleção.',
+                'collection-footer-home-social': 'Início',
+                'collection-footer-explore': 'Explorar',
+                'collection-footer-home': 'Início',
+                'collection-footer-master': 'Coleção Principal',
+                'collection-footer-future': 'Próximas Garrafas',
+                'collection-footer-contact': 'Contato',
+                'collection-footer-copy': '&copy; 2026 Blue Barrel Tequila. Todos os direitos reservados.'
+            }
+        };
+
+        function applyCollectionLanguage(lang) {
+            const selected = collectionTranslations[lang] ? lang : 'en';
+            document.documentElement.lang = selected === 'pt' ? 'pt' : 'en';
+            document.title = collectionTranslations[selected].title;
+
+            Object.entries(collectionTranslations[selected]).forEach(([id, value]) => {
+                if (id === 'title') return;
+                const el = document.getElementById(id);
+                if (el) el.innerHTML = value;
+            });
+
+            localStorage.setItem('siteLanguage', selected);
+            document.querySelectorAll('[data-lang-switch]').forEach((button) => {
+                const isActive = button.dataset.langSwitch === selected;
+                button.classList.toggle('bg-white', isActive);
+                button.classList.toggle('text-brand-blue', isActive);
+                button.classList.toggle('shadow-sm', isActive);
+                button.classList.toggle('text-white/80', !isActive);
+            });
+        }
+
+        document.querySelectorAll('[data-lang-switch]').forEach((button) => {
+            button.addEventListener('click', () => applyCollectionLanguage(button.dataset.langSwitch));
+        });
+
+        window.addEventListener('load', () => {
+            const loader = document.getElementById('loader');
+            loader.classList.add('loader-finished');
+
+            if (localStorage.getItem('ageVerified') === 'true') {
+                document.body.classList.remove('overflow-hidden');
+            }
+        });
+
+        function confirmAge() {
+            document.getElementById('age-modal').classList.add('hidden');
+            document.body.classList.remove('overflow-hidden');
+            localStorage.setItem('ageVerified', 'true');
+        }
+
+        const backToTopButton = document.getElementById('back-to-top');
+
+        backToTopButton.addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        if (localStorage.getItem('ageVerified') === 'true') {
+            document.getElementById('age-modal').classList.add('hidden');
+        }
+
+        applyCollectionLanguage(localStorage.getItem('siteLanguage') || 'en');
+
+        window.addEventListener('scroll', () => {
+            const nav = document.querySelector('nav');
+            const showBackToTop = window.scrollY > 400;
+            if (window.scrollY > 50) {
+                nav.classList.add('py-2', 'bg-brand-blue/95');
+                nav.classList.remove('py-4', 'bg-brand-blue/90');
+            } else {
+                nav.classList.add('py-4', 'bg-brand-blue/90');
+                nav.classList.remove('py-2', 'bg-brand-blue/95');
+            }
+
+            backToTopButton.classList.toggle('opacity-0', !showBackToTop);
+            backToTopButton.classList.toggle('pointer-events-none', !showBackToTop);
+            backToTopButton.classList.toggle('translate-y-4', !showBackToTop);
+            backToTopButton.classList.toggle('opacity-100', showBackToTop);
+            backToTopButton.classList.toggle('translate-y-0', showBackToTop);
+        });
+    </script>
+</body>
+</html>
